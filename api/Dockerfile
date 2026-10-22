@@ -16,7 +16,10 @@ RUN composer install \
 # ============================================================
 # Stage 2 — Production image (php-fpm-alpine)
 # ============================================================
-FROM php:8.5-fpm-alpine AS production
+# Pinned to a patched release rather than the floating 8.5 tag: CVE-2026-109618
+# and CVE-2026-109619 (critical RCE, published 2026-10-21) are fixed in 8.5.12.
+# A floating tag can be satisfied by a cached older base layer; a pinned one cannot.
+FROM php:8.5.12-fpm-alpine AS production
 
 WORKDIR /var/www/html
 
