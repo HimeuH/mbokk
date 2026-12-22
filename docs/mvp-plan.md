@@ -9,7 +9,7 @@ Decisions already locked in during planning:
 - **Privacy**: public by default, per-person opt-out (so search/SEO works, but sensitive individuals can be hidden).
 - **Scale**: small/personal-project scale for now, not architected for national scale on day one.
 - **Backend**: Laravel (PHP) + Sanctum token auth, chosen over NestJS/Node because (a) the user already works in Laravel, (b) Eloquent's relationship handling fits a parent/child/spouse graph well, (c) Sanctum tokens cleanly support both the web frontend and a future native mobile app.
-- **Auth method**: phone number + OTP (more universal than email for this audience).
+- **Auth method**: phone number (more universal than email for this audience), via invite links + a PIN. The original OTP design was dropped on 2026-07-24, see Phase 2.
 - **Frontend**: Next.js (App Router) + TypeScript + Tailwind, chosen over plain Vite/React because public person/search pages benefit from SSR/SSG for Google indexability; authenticated tree-editing views still fetch client-side (TanStack Query).
 - **PWA**: Serwist (App-Router-friendly successor to next-pwa) + Dexie for offline caching of visited trees/people and an offline queue for edit proposals.
 - **Repo structure**: monorepo, `/api` (Laravel) and `/web` (Next.js).
@@ -34,7 +34,8 @@ Decisions already locked in during planning:
 - [x] Laravel: install Sanctum (`install:api`), `HasApiTokens` on `User`, CORS scoped to `FRONTEND_URL` in `config/cors.php`
 - [x] Next.js: Tailwind v4, shadcn/ui (`base` library), TanStack Query, Serwist, Dexie, next-intl (scaffold only, `fr` locale)
 - [x] Design tokens (Indigo & Brass Ledger palette + Fraunces/Source Serif 4/IBM Plex Mono type system) wired into `web/src/app/globals.css` and `layout.tsx`
-- [x] `.env.example` for both `/api` and `/web`
+- [x] `.env.example` for `/api`
+- [ ] `.env.example` for `/web` — never committed, `web/.gitignore` excludes `.env*`
 
 ### Phase 1 — Database schema & models
 - [x] Migrations for `users` (phone/OTP columns, no email/password), `family_trees`, `tree_members`, `people`, `relationships`, `edit_proposals`
@@ -69,7 +70,7 @@ Also added: `PersonPolicy::view()` (public people visible to any authenticated u
 
 ### Phase 5 — Access control & approval workflow
 - [x] Roles per tree: owner, admin, contributor (`tree_members`) — schema existed since Phase 1; `FamilyTreePolicy::manageMembers()` now gates who can assign them.
-- [x] Invite contributor by phone number — `POST /trees/{slug}/members` (`TreeMemberController`), `User::firstOrCreate(['phone' => ...])` same as OTP login; role limited to `admin`/`contributor` (owner is fixed at tree creation).
+- [x] Invite contributor by phone number — `POST /trees/{slug}/members` (`TreeMemberController`), `User::firstOrCreate(['phone' => ...])` so an unknown number gets an account; role limited to `admin`/`contributor` (owner is fixed at tree creation).
 - [x] Contributor writes create an `edit_proposals` row instead of writing directly — `PersonController`/`RelationshipController` branch on `Gate::denies('create'|'update'|'delete', ...)`; a tree member who fails that check but passes `PersonPolicy::proposeCreate()`/`proposeOnPerson()` gets an `EditProposal` instead of a 403. Cycle/duplicate relationship validation still runs before a proposal is even created.
 - [x] `GET /trees/{slug}/proposals`, `POST /proposals/{id}/approve|reject` (admin/owner only) — `EditProposalController`; approving replays the stored `payload` (`action` + `fields`) through the same `Person`/`Relationship` models a direct write would use. Verified by `tests/Feature/TreeMemberInviteTest.php` + `tests/Feature/EditProposalWorkflowTest.php` (16 tests, `composer run test`).
 - [x] Frontend: pending-proposals queue for admins, proposal submission flow for contributors — `TreeMembers`/`EditProposalsQueue` components (owner/admin only, gated by the new `role` field on `GET /trees/{slug}`); existing `PersonForm`/`PersonRelationships` mutations now detect a 202 `EditProposal` response (`isEditProposal()`) and show "en attente d'approbation" instead of assuming the write applied.
@@ -85,21 +86,27 @@ Also added: `PersonPolicy::view()` (public people visible to any authenticated u
 - [x] Loading/empty/error states throughout — `loading.tsx`/`error.tsx`/`not-found.tsx` added for the two new SSR routes (`/search`, `/people/[id]`); existing client pages already had manual loading/error text from earlier phases.
 
 ### Phase 8 — PWA & offline
-- [ ] Serwist service worker: cache shell + visited tree/person data
-- [ ] Dexie local store mirroring visited data
+- [ ] Serwist service worker: cache shell + visited tree/person data — *partial*: `web/src/app/sw.ts` precaches the shell with Serwist's default runtime caching; nothing specific to trees/people, offline behaviour not verified
+- [ ] Dexie local store mirroring visited data — *scaffold only*: tables defined in `web/src/lib/offline-db.ts`, imported nowhere
 - [ ] Offline queue: edit proposals submitted while offline sync on reconnect
-- [ ] Install prompt / manifest
+- [x] Web app manifest + real 192/512px icons (`web/src/app/manifest.ts`)
+- [ ] Install prompt
 
 ### Phase 9 — SEO polish
-- [ ] Meta tags (title/description/OG) on public person and search pages
+- [ ] Meta tags (title/description/OG) on public person and search pages — *partial*: titles exist on both; no page-specific descriptions on profiles, no OG tags
 - [ ] `sitemap.xml` generation for public profiles
 - [ ] `robots.txt`
 
 ### Phase 10 — Testing & deployment
-- [ ] Laravel feature tests: auth, tree/person CRUD, relationships, proposal approval, privacy scoping
+- [ ] Laravel feature tests — *partial*, run in CI (`ci-api.yml`)
+  - [x] Registration and invite claiming, member invites, access requests, proposal workflow (incl. reviewer PIN), search, relationship finder, public profiles, people pagination, privacy scoping
+  - [ ] PIN login (`POST /auth/login`) and `POST /user/pin`, tree creation, direct person update/delete, photo upload, cycle and duplicate relationship validation
+- [ ] CI for `web/` — lint and typecheck only run locally, through `make check`
 - [ ] Manual end-to-end walkthrough of: register → create tree → add people → link to another tree → invite contributor → contributor proposes edit → admin approves → search finds a public person → relationship finder works cross-tree
-- [ ] Deploy Laravel API (VPS or managed Postgres + PHP host) and Next.js (Node-capable host, since SSR needs a running server, not static hosting)
-- [ ] Production env config: CORS, Sanctum stateful domains, OTP SMS provider swapped in for real sends
+- [x] Deploy Laravel API — shared OVH VPS since 2026-10-14, automatic on push to `main`, see `docs/deploy-api.md`
+- [ ] Deploy Next.js (Node-capable host, since SSR needs a running server, not static hosting) — no workflow or config in this repo
+- [ ] Database and uploaded-photo backups — none configured in this repo
+- [x] Production API config — encrypted in `api/deploy/prod.env` (SOPS/age); `FRONTEND_URL` drives CORS. No stateful domains needed (Bearer tokens only), and no SMS provider (OTP dropped in Phase 2)
 
 ## Verification
 

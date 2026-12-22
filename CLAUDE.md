@@ -1,5 +1,8 @@
 # Mbokk — Digital Family Register (Senegal)
+<!-- last-updated: 2026-12-22 -->
 ## Status
+
+**Now:** Phases 0–7 complete. Phase 8 (offline) is next: only the manifest, icons and default service-worker caching exist. Phase 9 (SEO) has page titles only. Phase 10 is partial: the API is live on a shared OVH VPS (`docs/deploy-api.md`); `web/` has no CI or deploy workflow in this repo. Unchecked items in `docs/mvp-plan.md` are the backlog.
 
 Phases 0–4 complete: scaffolding, DB schema/models/seeder, phone auth (invite links + PIN — Phase 2 revised 2026-07-24 to drop OTP/SMS entirely, see `docs/mvp-plan.md`), family-tree/people CRUD, and relationships/cross-family linking. Backend controllers use dedicated `FormRequest`/API `Resource`/`Policy` classes throughout, not inline validation. Every endpoint — success or error, thrown or manual — responds through one envelope via `ApiResponse`. `Person::wouldCreateCycle()` is now actually enforced (`StoreRelationshipRequest`), and cross-tree linking is verified working.
 
@@ -48,11 +51,19 @@ composer run test             # php artisan test
 pnpm install
 pnpm dev                       # http://localhost:3000 (Turbopack)
 pnpm lint
+pnpm typecheck                 # tsc --noEmit
+```
+
+### Checks (repo root)
+```bash
+make fix                       # Pint + eslint --fix
+make install-hooks             # once per clone: pre-push hook running `make check`
 ```
 
 ```bash
 # ⛔ Do not run autonomously — ask the developer to run and paste back errors:
 # pnpm build   (web)  /  composer run test, php artisan test (api)
+# make check   (runs the API tests, plus Pint and web lint/typecheck)
 ```
 
 ## Project Structure
@@ -80,13 +91,13 @@ pnpm lint
   - `src/components/person-card.tsx` — the reusable card: photo or initial-letter avatar, name, optional role label + dates. Three render modes: default links to `/people/{id}` (public profile), `onClick` renders a plain button instead (authed in-tree drill-down, where a private person has no public profile to link to), `static` renders a non-interactive div (the panel's own focused-person header, which shouldn't link/button back to itself).
   - `src/components/family-tree-view.tsx` — generalized SVG tree view (ported from `mbacke-genealogy-app.tsx`'s `FamilyTreeView`), kept as a secondary "whole tree" overview, not the primary navigation (see `person-card.tsx` above for why). `computeDepths()` is Kahn's algorithm over `parent_of` edges — a person's depth is one more than the deepest of their parents already in the tree, so it's correct even for people with two parents both present (unlike the reference file's static `generation` field). Zoom in/out/reset only. Takes an optional `onSelectPerson` — when provided (as `/trees/[slug]` does), node clicks call it instead of navigating to the public `/people/{id}` profile, which would 404 for a private person. Node width is per-person (`estimateNodeWidth()`, added 2026-08-10, character-count estimate clamped between `MIN_NODE_WIDTH`/`MAX_NODE_WIDTH`), not a fixed constant — this app's actual names (Wolof/Arabic honorifics like "Cheikh Mouhamadou Lamine Bara Mbacké") badly overflowed a one-size box. `computeLayout()` sums each generation's own node widths + `NODE_GAP` rather than `count × fixed width`. The SVG's `height` is similarly content-proportional (`maxY`-derived, clamped) instead of a fixed pixel value — a fixed height with a `viewBox` that grows with generation count used to letterbox (empty bands top/bottom) once the two stopped matching.
   - `src/components/tree-person-panel.tsx` — the authed equivalent of the public profile's card drill-down, rendered inline below `FamilyTreeView` in `/trees/[slug]` instead of navigating (same reason as `onSelectPerson` above). Reuses `categorizeRelationships()` against the tree page's already-loaded `people`/`relationships` — no extra request. Clicking a relative card calls `onSelectPerson` again, drilling further into the same panel.
-  - `src/app/login/page.tsx` — bootstrap-only: phone + name, no OTP step, creates the account directly (`POST /auth/register`). Everyone who was invited into an existing tree never sees this page — they land on `src/app/invite/[token]/page.tsx` instead, which claims the link (`POST /invite/{token}`) behind an explicit tap (not auto-fired on load — chat apps pre-fetch link previews with a plain GET, which would otherwise burn the single-use token before a human opens it).
+  - `src/app/login/page.tsx` — two modes: "register" (default; bootstrap-only, phone + name, creates the account via `POST /auth/register`) and "login" (returning user, phone + PIN via `POST /auth/login`). Someone newly invited into an existing tree never needs this page — they land on `src/app/invite/[token]/page.tsx` instead, which claims the link (`POST /invite/{token}`) behind an explicit tap (not auto-fired on load — chat apps pre-fetch link previews with a plain GET, which would otherwise burn the single-use token before a human opens it).
   - `src/components/pin-keypad.tsx` — the PIN sheet (`@base-ui/react/dialog`, indigo bottom sheet), reused by two mount points: `EditProposalsQueue`'s Valider/Rejeter buttons (`mode` depends on `me.has_pin` — `"create"` if unset, `"confirm"` otherwise) and `SetPinPrompt` below (always `mode="create"`, since it only ever renders pre-PIN).
   - `src/components/set-pin-prompt.tsx` — global, mounted in `layout.tsx` next to `<Nav />`, added 2026-07-30. Dismissible banner nudging an authenticated user with `has_pin: false` to set one via `POST /api/user/pin`, so `/auth/login` recovery works even for someone (typically a sole tree owner) who never triggers the lazy `EditProposalController::checkPin()` path by approving/rejecting a proposal. "Plus tard" only dismisses for the current mount (client-side nav), not persisted — reappears on a hard reload until a PIN actually gets set.
   - `src/app/trees/[slug]/request-access/page.tsx` — public, unauthenticated (no `useRequireAuth()`), the self-serve "I lost access" ask. Linked from `/login`'s fineprint and from each tree result on `/search`. `src/components/access-requests-queue.tsx` is the admin-facing side, mounted alongside `TreeMembers`/`EditProposalsQueue` — no PIN involved, that's scoped to proposal review only.
   - `src/app/trees/page.tsx`, `src/app/trees/[slug]/page.tsx` — "My trees" dashboard and tree detail (people list + add/edit/delete). Both call `useRequireAuth()` first. The detail page reads `role` from `GET /trees/{slug}` to compute `canManage` (owner/admin), which gates the `TreeMembers`/`EditProposalsQueue` sections; `is_member` (true for contributors too) still gates the add/edit/delete person UI, but those mutations now check `isEditProposal()` on the response to show a pending-approval message instead of assuming the write applied. The "Liste" tab's people (and its own `page` state) come from a *separate* paginated query (`["tree-people", slug, page]` → `GET /trees/{slug}/people`, added 2026-08-10), not from the same `["trees", slug]` query the "Arbre" tab's `people`/`relationships` still use unpaginated — `invalidate()` after a person mutation refreshes both query prefixes.
   - `src/components/person-form.tsx` — shared create/edit form; always submits `FormData` (not JSON) since photo upload is multipart. Edits spoof PUT via a `_method` field — the API route is genuinely `PUT`, but browsers can't multipart-upload on PUT, so the client POSTs with `_method: "PUT"` and Laravel's method-override handles the rest.
-  - `src/components/person-relationships.tsx` — "current relations" list + two ways to add one, toggled by an "Existante"/"Nouvelle" switch: link to an existing person (search via `/api/people/search`, cross-tree by default, `tree={slug}` param when the "uniquement dans cette famille" checkbox is on), or create a brand-new person (reuses `PersonForm` inline) and link them in the same action — the common case (a newborn, a known-but-unrecorded ancestor) that used to need a separate trip to create an orphaned person first. The `createAndLink` mutation chains `POST /trees/{slug}/people` then `POST /people/{id}/relationships`; if the person creation itself comes back as a proposal (contributor path), it stops there — a proposal can't reference another pending proposal, so linking has to wait until an admin approves the person. Embedded per-person on `/trees/[slug]`, takes `slug` as a prop; not its own route. All mutations are proposal-aware, same `isEditProposal()` pattern as the person-detail page.
+  - `src/components/person-relationships.tsx` — "current relations" list + two ways to add one, toggled by an "Existante"/"Nouvelle" switch: link to an existing person (search via `/api/people/search`, limited to this tree by default through the `tree={slug}` param; unticking "uniquement dans cette famille" searches across trees), or create a brand-new person (reuses `PersonForm` inline) and link them in the same action — the common case (a newborn, a known-but-unrecorded ancestor) that used to need a separate trip to create an orphaned person first. The `createAndLink` mutation chains `POST /trees/{slug}/people` then `POST /people/{id}/relationships`; if the person creation itself comes back as a proposal (contributor path), it stops there — a proposal can't reference another pending proposal, so linking has to wait until an admin approves the person. Embedded per-person on `/trees/[slug]`, takes `slug` as a prop; not its own route. All mutations are proposal-aware, same `isEditProposal()` pattern as the person-detail page.
   - `src/components/tree-members.tsx` — member list + phone-based invite form (admin/contributor role picker); calls `GET`/`POST /trees/{slug}/members`. Only mounted for owner/admin (`canManage`), takes `treeName` as a prop (from the parent page's already-loaded tree data) to build the WhatsApp message. Updated 2026-08-04: the raw invite URL is no longer shown as plain text — the primary action is a `wa.me` deep link prefilled with a message (tree name + link) addressed to the invited phone number, opened in the admin's own WhatsApp so *they* tap send (still not the app sending anything itself); "Copier le lien" remains as the fallback for any other channel (in person, SMS, a different messaging app).
   - `src/components/edit-proposals-queue.tsx` — pending-proposals list with approve/reject buttons (`GET /trees/{slug}/proposals`, `POST /proposals/{id}/approve|reject`); `proposalSummary()` renders a human-readable line from the proposal's `action`/`target_type`/`fields`. Only mounted for owner/admin.
   - `src/lib/api-client.ts` — `apiFetch()`, the only place that should build a request to the Laravel API; attaches the Bearer token automatically, skips the JSON `Content-Type` header when the body is `FormData`, and unwraps the `{success, data, message}` envelope every endpoint returns (see `ApiResponse` on the backend) — callers just get `data`'s shape back, or the raw body if there's no `data` key (e.g. a message-only response).
@@ -96,7 +107,10 @@ pnpm lint
   - `src/app/sw.ts` — Serwist service worker source (compiled to `public/sw.js`); offline caching logic itself is Phase 8.
   - `src/lib/offline-db.ts` — Dexie schema scaffold; tables are empty until Phase 8.
   - `src/i18n/request.ts`, `messages/fr.json` — next-intl scaffold, French-only.
-- `docker-compose.yml` — Postgres for local dev only.
+  - `src/components/griot-mode.tsx` — full-screen, text-only story-card narration of a person's lineage; its "Maintenir pour écouter" control is deliberately inert, there is no audio. Copy lives in `src/lib/griot-narration.ts`. `griot-trigger.tsx` is the client wrapper that lets the SSR profile mount it.
+  - `src/lib/use-mounted.ts` — hydration-safe "mounted" flag; use it instead of `useEffect(() => setMounted(true), [])`, which fails lint.
+- `docker-compose.yml` — Postgres for local dev only. Production is `api/docker-compose.prod.yml`.
+- `infra/deploy.sh` — server-side deploy script, installed by hand on the VPS (never by the pipeline). `infra/proxy/mbokk.conf` is the retired droplet's vhost, unused.
 - `mbacke-genealogy-app.tsx` — original single-file demo, hardcoded to the Mbacké/Mouride lineage. Source of `familyDataStore` seed data (see Phase 1) and the tree-visualization UI to be generalized (see Phase 7). Do not extend this file further — it is scaffolding input, not the app.
 - `docs/mvp-plan.md` — full decision log + phase-by-phase build plan. Treat locked decisions here as binding; treat unchecked phase items as the backlog.
 
@@ -112,6 +126,9 @@ pnpm lint
 - Auth is phone-based ONLY — no email/password flow. The app NEVER sends SMS/WhatsApp/any message: joining an existing tree happens by claiming an admin-shared invite link (`InviteToken`, single-use, expiring), not a sent code; the only self-serve path is bootstrapping a brand-new first tree (`POST /auth/register`), which is trust-on-first-use and explicitly refuses to work on an already-registered phone number (that would make it an account-takeover backdoor around the invite-link model). `users.name` is nullable because the row can be created before a name exists (at invite time, or at bootstrap if left blank). A returning user with an already-registered phone recovers a session via `POST /auth/login` (phone + PIN, added 2026-07-30 to close the dead end where a sole tree owner who lost their token had no other admin to re-invite them) — but this is *not* self-serve login recovery in the OTP/password-reset sense: it only works once `pin_hash` is already set, and there is still no way to set or reset a PIN from an unauthenticated state. `AccessRequestController` remains the fallback for accounts with no PIN yet — it only makes the ask for a fresh invite, resolving one always still means a real admin action.
 - A PIN (`users.pin_hash`) gates `EditProposalController::approve`/`reject` (where it's still trust-on-first-use set) **and**, as of 2026-07-30, `AuthController::login` (session recovery) — never an app-open lock, and `login` never sets a PIN itself, only checks one that already exists. Extending PIN usage further needs the same reasoning re-applied: is trust-on-first-use safe here, or does the target account already have a real owner who'd be taken over?
 - Public person/search pages must be SSR/SSG (SEO-driven); authenticated tree-editing views are client-fetched (TanStack Query) — don't invert this.
+- NEVER loosen the request regex in `infra/deploy.sh` or give CI a broader SSH key — the VPS is shared with other apps, and that script is the security boundary.
+- NEVER publish a host port in `api/docker-compose.prod.yml`, and keep every container memory-capped — only the shared edge proxy faces the internet.
+- Migrations must stay compatible with the previous release — an automatic rollback restores code, never schema.
 - Do not architect for national scale — this is explicitly a small/personal-project-scale system for now.
 - UI components are shadcn/ui (`base` library + Tailwind, copy-in) — do not pull in a separate styled component library (Mantine/Chakra/MUI) alongside it, and do not restore shadcn's default theme (see `web/src/app/globals.css`).
 
@@ -137,6 +154,7 @@ pnpm lint
 ## Key Files
 
 - `docs/mvp-plan.md` — canonical source of decisions, data model, and phase checklist; consult before making any architectural choice.
+- `docs/deploy-api.md` — how the API is deployed, configured and rolled back; read before touching `infra/`, `api/Dockerfile`, `api/docker/` or the deploy workflow.
 - `api/routes/api.php` — all backend routes live here, not `routes/web.php`.
 - `api/config/cors.php` — origin allowlist, driven by `FRONTEND_URL`. Also read via `config('app.frontend_url')` (`api/config/app.php`) to build shareable invite links in `TreeMemberController@store` — same env var, two consumers.
 - `api/app/Models/User.php` — has `HasApiTokens`; this is where Sanctum token issuance hangs off.
@@ -150,6 +168,8 @@ pnpm lint
 ## Environment
 
 - `api/.env.example` — `FRONTEND_URL`/`SANCTUM_STATEFUL_DOMAINS` (Next.js origin, drives CORS), `DB_*` (Postgres on port 5433, see docker-compose note above).
-- `web/.env.example` — `NEXT_PUBLIC_API_URL` (Laravel origin).
+- `web/` reads `NEXT_PUBLIC_API_URL` (Laravel origin); set it in `web/.env.local`. No `web/.env.example` is committed — `web/.gitignore` excludes `.env*`.
+- `api/deploy/prod.env` — production config, SOPS/age-encrypted; only the server can decrypt it. Never commit a decrypted copy.
+- PHP is pinned to an exact patch release in `api/Dockerfile` — security updates need an explicit bump.
 - Ports: API on 8000, web on 3000, Postgres on 5433 (host) — not 5432, already taken locally.
 - Start Postgres before running API migrations: `docker compose up -d` from the repo root.

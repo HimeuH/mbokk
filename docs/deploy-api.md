@@ -1,180 +1,135 @@
-# Deploying `api/` to the droplet
+# Deploying `api/`
 
-Shares the droplet with `instantcaisse` (`jokko-float-back-office`) behind
-the reverse proxy at `/opt/proxy/` — this doc is the one-time setup
-checklist. After this, every push to `main` touching `api/` deploys
-automatically via `.github/workflows/deploy-api.yml`.
+The API runs at `https://api.mbokk.samafacture.com` on an OVH VPS shared with
+other applications (moved from the DigitalOcean droplet on 2026-10-14). This
+covers `api/` only: `web/` has no deployment workflow in this repo.
 
-Everything here is manual (I have no SSH access to run it for you) — copy
-each command as-is.
+## How a deploy works
 
-## 1. DNS — done
+A push to `main` touching `api/**` (or `deploy-api.yml` itself) runs
+`.github/workflows/deploy-api.yml`; it can also be started by hand from the
+Actions tab.
 
-`api.mbokk.samafacture.com` already points at the droplet.
+1. **CI**: Pint and `php artisan test` (`ci-api.yml`).
+2. **Build**: `api/Dockerfile` is pushed to `ghcr.io/himeuh/mbokk-api:sha-<full commit SHA>`. `latest` is never used.
+3. **Deploy**: the workflow sends one string over SSH, `deploy sha-<40 hex>`. On the server, `/opt/mbokk/deploy.sh`:
+   - pulls the image and takes `docker-compose.prod.yml`, `docker/` and the encrypted config out of it (nothing is copied over SSH);
+   - decrypts the config with the server's own key and checks that `APP_KEY`, `DB_PASSWORD` and `DOMAIN` are present;
+   - runs migrations on the new image, aborting before any restart if they fail;
+   - restarts `app` and `web`, then probes `web`'s `/health` for about 2 minutes;
+   - restores the previous image if the probe fails.
 
-## 2. GitHub repo — done
+**A rollback restores code, never schema.** Migrations are not reverted, so
+keep them compatible with the previous release.
 
-`origin` is `https://github.com/HimeuH/mbokk.git`, pushed.
+`/health` is answered by nginx itself. It does not prove that PHP or the
+database works, so run the smoke test below after a risky change.
 
-## 3. GitHub Actions secrets — deploy mechanics only
+## What runs on the server
 
-Repo → Settings → Secrets and variables → Actions. App config (`APP_KEY`,
-`DOMAIN`, `FRONTEND_URL`, `DB_*`) does **not** go here — it lives only in
-`.env` on the server (step 4), same as instantcaisse. GitHub only needs
-what it takes to reach the server over SSH:
+Defined in `api/docker-compose.prod.yml`, installed under `/opt/mbokk`:
 
-Reused from instantcaisse's repo (same values, just copy them over):
+| Service | Container | Memory cap | Role |
+|---|---|---|---|
+| `web` | `mbokk-web` | 64 MB | This app's own nginx (`api/docker/nginx/app.conf`), plain HTTP on port 80 |
+| `app` | `mbokk-app` | 320 MB | PHP-FPM |
+| `pgsql` | `mbokk-pgsql` | 256 MB | Postgres 16, this app only |
 
-- `SERVER_HOST`
-- `SERVER_USER`
-- `SERVER_SSH_KEY`
-- `SERVER_PORT`
+No container publishes a host port. The shared edge proxy (`/opt/edge`, not in
+this repo) terminates TLS and forwards HTTP to `mbokk-web:80` over the external
+Docker network `edge`.
 
-New, Mbokk-specific:
+Persistent volumes: `mbokk_storage_public` (uploaded photos) and `pgsql_data`
+(database). `mbokk_public` is refilled from the image at every boot.
 
-- `APP_DIR` = `/opt/mbokk` (must NOT be instantcaisse's dir)
+`infra/proxy/mbokk.conf` is the **old** droplet's proxy vhost. It is not used
+by this setup; do not install it.
 
-No registry secret needed — the image is pushed to `ghcr.io/himeuh/mbokk-api`
-(GitHub Container Registry), authenticated with the auto-provided
-`GITHUB_TOKEN`. This was switched from DigitalOcean's DOCR after hitting
-its 5-repository plan limit (already maxed out by other projects sharing
-that registry). Since the package is public (step 3b below), the server
-pulls it with no authentication at all — one less credential to manage.
+## Secrets
 
-### 3b. Make the GHCR package public (one time, after the first push)
+**GitHub Actions** holds only what it needs to reach the server:
 
-GitHub Packages default to **private** on first push — there's no way to
-set visibility before the package exists. After the first successful
-`build` job run:
+- `SERVER_HOST`: the VPS IPv4 address
+- `SERVER_SSH_KEY`: private half of the deploy key
 
-1. Go to `https://github.com/users/HimeuH/packages/container/package/mbokk-api`
-2. Package settings → **Change visibility** → **Public** → confirm
+`GITHUB_TOKEN` covers the registry push. The old `SERVER_USER`, `SERVER_PORT`
+and `APP_DIR` secrets are no longer read.
 
-Until this is done, the deploy's `docker compose pull` on the server will
-fail with an auth error even though the push succeeded — if step 7 fails
-at the pull step specifically, this is almost certainly why.
+**App config** lives in `api/deploy/prod.env`, encrypted with SOPS/age and
+committed: `APP_KEY`, `DOMAIN`, `FRONTEND_URL`, `DB_DATABASE`, `DB_USERNAME`,
+`DB_PASSWORD`. The private key exists only at `/opt/mbokk/secrets/age.key` on
+the server; `.sops.yaml` holds the public half.
 
-## 4. Create `.env` on the server (one time, by hand)
+Do not edit `/opt/mbokk/.env` by hand: every deploy overwrites it.
 
-The deploy workflow refuses to run if this file doesn't exist yet — it
-never creates or writes app secrets itself, only the `IMAGE_TAG=` line on
-each deploy (see the workflow's top comment).
+### Changing a config value
 
-```bash
-mkdir -p /opt/mbokk
-cd /opt/mbokk
-```
-
-Generate the app key locally first (don't paste a key you didn't generate
-yourself, and don't send it through chat):
-
-```bash
-cd /path/to/mbokk/api && php artisan key:generate --show
-```
-
-Then on the server:
+Editing an encrypted file needs the private key, so do it on the server with a
+copy of `api/deploy/prod.env`:
 
 ```bash
-cat > /opt/mbokk/.env <<'ENVEOF'
-APP_KEY=base64:PASTE_THE_GENERATED_KEY_HERE
-DOMAIN=api.mbokk.samafacture.com
-FRONTEND_URL=https://mbokk.samafacture.com
-DB_DATABASE=mbokk
-DB_USERNAME=mbokk
-DB_PASSWORD=CHOOSE_A_FRESH_PASSWORD
-ENVEOF
+SOPS_AGE_KEY_FILE=/opt/mbokk/secrets/age.key \
+  sops --input-type dotenv --output-type dotenv prod.env
 ```
 
-Notes:
-- `FRONTEND_URL` drives CORS (`api/config/cors.php`) — if `web/` isn't
-  deployed yet, the placeholder above is fine; update this file later
-  once it has a real URL (then re-run the deploy or `docker compose up -d
-  --no-deps app` to pick it up — no CI change needed, it's server-side).
-- `DB_*` — pick fresh values, isolated from instantcaisse's own Postgres
-  (separate container entirely, see `docker-compose.prod.yml`).
-- No `IMAGE_TAG=` line yet — the first deploy adds it.
+Copy the re-encrypted file back to `api/deploy/prod.env`, commit it and merge
+to `main`. Never commit a decrypted copy. `FRONTEND_URL` drives both CORS and
+the invite links, so it must match the real web origin.
 
-## 5. Shared proxy — nginx vhost + volumes
+## The deploy key is deliberately restricted
 
-SSH in as the user with docker access, then:
+In root's `authorized_keys`, the key is pinned to the deploy script:
 
-```bash
-# Copy the vhost (content is in infra/proxy/mbokk.conf in this repo)
-cat > /opt/proxy/nginx/conf.d/mbokk.conf   # paste infra/proxy/mbokk.conf's content, Ctrl-D to save
+```
+command="/opt/mbokk/deploy.sh",no-pty,no-agent-forwarding,no-port-forwarding,no-X11-forwarding ssh-ed25519 AAAA... github-actions
 ```
 
-Edit `/opt/proxy/docker-compose.yml` — add two lines to the `nginx`
-service's `volumes:` and two entries to the top-level `volumes:` (mirrors
-the existing `siwalen_public`/`siwalen_storage` pattern exactly):
+It cannot open a shell or copy files. `infra/deploy.sh` is that security
+boundary, so **the pipeline does not install it**: after changing it, an admin
+must copy it to `/opt/mbokk/deploy.sh` by hand. Do not loosen its request regex.
 
-```yaml
-  nginx:
-    volumes:
-      # ...existing lines...
-      - "mbokk_public:/var/www/mbokk/public:ro"
-      - "mbokk_storage_public:/var/www/mbokk/storage-public:ro"
+## Setting up a new server
 
-volumes:
-  # ...existing entries...
-  mbokk_public:
-    external: true
-  mbokk_storage_public:
-    external: true
-```
+Needs Docker with Compose, `sops`, and the edge proxy with its `edge` network.
 
-These volumes don't exist yet — Docker creates external volumes lazily
-only if referenced by a compose file that *doesn't* mark them external, so
-create them explicitly now (Mbokk's own `docker-compose.prod.yml`, which
-first-deploy will run, also declares and would create them — but nginx
-needs them to exist *before* it can start, so create them up front):
+1. Point the DNS for the API domain at the server.
+2. Install `infra/deploy.sh` as `/opt/mbokk/deploy.sh` and make it executable.
+3. Put the age private key at `/opt/mbokk/secrets/age.key`, readable by root only. With a new key, update `.sops.yaml` and re-encrypt `prod.env`.
+4. Optional: write `prod` or `staging` to `/opt/mbokk/ENVIRONMENT` (default `prod`). It selects `api/deploy/<environment>.env`; only `prod.env` exists today.
+5. If the GHCR package is private, log in with `DOCKER_CONFIG=/opt/mbokk/.docker docker login ghcr.io`. Each app on the host keeps its own credentials.
+6. Pin the deploy key as shown above and set the two GitHub secrets.
+7. Configure the edge proxy to forward the domain to `mbokk-web:80`.
+8. Run the deploy workflow. It starts Postgres before migrating.
 
-```bash
-docker volume create mbokk_public
-docker volume create mbokk_storage_public
-```
-
-Then recreate the shared nginx to pick up the new mounts and vhost:
-
-```bash
-cd /opt/proxy
-docker compose up -d --force-recreate nginx
-```
-
-## 6. TLS certificate
-
-The existing `init-letsencrypt.sh` hardcodes one `DOMAIN` per run — copy
-it rather than editing in place, so instantcaisse's/siwalen's own re-runs
-stay unaffected:
-
-```bash
-cd /opt/proxy
-cp init-letsencrypt.sh init-letsencrypt-mbokk.sh
-sed -i 's/DOMAIN="api.sivoiced.samafacture.com"/DOMAIN="api.mbokk.samafacture.com"/' init-letsencrypt-mbokk.sh
-EMAIL=you@example.com ./init-letsencrypt-mbokk.sh
-```
-
-## 7. First deploy
-
-Push to `main` — `.github/workflows/deploy-api.yml` builds the image,
-pushes to GHCR, SSHes in, runs migrations against the new image (aborts
-before touching anything live if that fails, and before this step also
-aborts outright if `.env` from step 4 is missing), swaps the container,
-and rolls back automatically if the healthcheck doesn't pass within 3
-minutes.
-
-Watch it in GitHub → Actions. First run also seeds nothing automatically —
-if you want the Mbacké demo data live, SSH in once after the first
-successful deploy and run:
+To load the Mbacké data once, after the first deploy:
 
 ```bash
 cd /opt/mbokk
-docker compose -f docker-compose.prod.yml --env-file .env exec app php artisan db:seed --class=FamilyTreeSeeder --force
+docker compose -f docker-compose.prod.yml exec app php artisan db:seed --class=FamilyTreeSeeder --force
 ```
 
-## 8. Smoke test
+## Operations
+
+Smoke test (expect `200` and `"success":true`):
 
 ```bash
-curl -i https://api.mbokk.samafacture.com/api/search?q=ab
+curl -i "https://api.mbokk.samafacture.com/api/search?q=ab"
 ```
 
-Expect `200` with `{"success":true,"data":{"people":[...],"trees":[...]}}`.
+Logs, on the server:
+
+```bash
+cd /opt/mbokk && docker compose -f docker-compose.prod.yml logs --tail=100 app web
+```
+
+Manual rollback, on the server as admin (same script, older commit):
+
+```bash
+/opt/mbokk/deploy.sh "deploy sha-<full 40-character commit SHA>"
+```
+
+There is no database or photo backup configured in this repo.
+
+The PHP base image is pinned to an exact patch release in `api/Dockerfile`
+(8.5.12, for CVE-2026-109618 and CVE-2026-109619). Security updates therefore
+need an explicit version bump there.
