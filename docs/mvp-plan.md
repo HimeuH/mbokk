@@ -104,7 +104,7 @@ Also added: `PersonPolicy::view()` (public people visible to any authenticated u
 - [ ] CI for `web/` — lint and typecheck only run locally, through `make check`
 - [ ] Manual end-to-end walkthrough of: register → create tree → add people → link to another tree → invite contributor → contributor proposes edit → admin approves → search finds a public person → relationship finder works cross-tree
 - [x] Deploy Laravel API — shared OVH VPS since 2026-10-14, automatic on push to `main`, see `docs/deploy-api.md`
-- [ ] Deploy Next.js (Node-capable host, since SSR needs a running server, not static hosting) — no workflow or config in this repo
+- [x] Deploy Next.js — hosted on Vercel, configured there (no config in this repo)
 - [ ] Database and uploaded-photo backups — none configured in this repo
 - [x] Production API config — encrypted in `api/deploy/prod.env` (SOPS/age); `FRONTEND_URL` drives CORS. No stateful domains needed (Bearer tokens only), and no SMS provider (OTP dropped in Phase 2)
 

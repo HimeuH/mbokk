@@ -2,7 +2,7 @@
 <!-- last-updated: 2026-12-22 -->
 ## Status
 
-**Now:** Phases 0–7 complete. Phase 8 (offline) is next: only the manifest, icons and default service-worker caching exist. Phase 9 (SEO) has page titles only. Phase 10 is partial: the API is live on a shared OVH VPS (`docs/deploy-api.md`); `web/` has no CI or deploy workflow in this repo. Unchecked items in `docs/mvp-plan.md` are the backlog.
+**Now:** Phases 0–7 complete. Phase 8 (offline) is next: only the manifest, icons and default service-worker caching exist. Phase 9 (SEO) has page titles only. Phase 10 is partial: the API is live on a shared OVH VPS (`docs/deploy-api.md`); `web/` is hosted on Vercel (configured there, not in this repo) and has no CI. Unchecked items in `docs/mvp-plan.md` are the backlog.
 
 Phases 0–4 complete: scaffolding, DB schema/models/seeder, phone auth (invite links + PIN — Phase 2 revised 2026-07-24 to drop OTP/SMS entirely, see `docs/mvp-plan.md`), family-tree/people CRUD, and relationships/cross-family linking. Backend controllers use dedicated `FormRequest`/API `Resource`/`Policy` classes throughout, not inline validation. Every endpoint — success or error, thrown or manual — responds through one envelope via `ApiResponse`. `Person::wouldCreateCycle()` is now actually enforced (`StoreRelationshipRequest`), and cross-tree linking is verified working.
 

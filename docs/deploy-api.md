@@ -2,7 +2,9 @@
 
 The API runs at `https://api.mbokk.samafacture.com` on an OVH VPS shared with
 other applications (moved from the DigitalOcean droplet on 2026-10-14). This
-covers `api/` only: `web/` has no deployment workflow in this repo.
+covers `api/` only: `web/` is hosted on Vercel, configured there rather than in
+this repo. Its `NEXT_PUBLIC_API_URL` must point at the API above, and is read at
+build time, so changing it needs a new Vercel deployment.
 
 ## How a deploy works
 
