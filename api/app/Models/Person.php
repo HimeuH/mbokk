@@ -86,6 +86,17 @@ class Person extends Model
     }
 
     /**
+     * Query form of PersonPolicy::view() — public people, plus the private
+     * ones of trees the user belongs to. Keep the two in step.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where('is_public', true)
+            ->orWhereIn('owning_family_tree_id', TreeMember::where('user_id', $user->id)->select('family_tree_id')));
+    }
+
+    /**
      * True if $parentId is already a descendant of $childId — i.e. adding a
      * `parent_of($parentId, $childId)` relationship would make $parentId its
      * own ancestor. Call before inserting any new parent_of relationship.

@@ -174,6 +174,7 @@ return [
         'bio' => 'biographie',
         'is_public' => 'visibilité publique',
         'photo' => 'photo',
+        'related_person_id' => 'personne liée',
         'description' => 'description',
     ],
 
