@@ -6,5 +6,77 @@
   "Nav": {
     "search": "Chercher une personne ou une lignée…",
     "myTrees": "Mes registres"
+  },
+  "Person": {
+    "nameAr": "Nom en arabe",
+    "nameArHint": "Tel que la famille l'écrit, titre compris",
+    "birthOrder": "Rang dans la fratrie"
+  },
+  "Poster": {
+    "open": "Créer l'affiche",
+    "heading": "Affiche de famille",
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "rendering": "Dessin de l'affiche…",
+    "loadError": "Impossible de charger cette famille.",
+    "renderError": "L'affiche n'a pas pu être dessinée sur cet appareil.",
+    "empty": "Ajoutez d'abord des enfants ou un père à cette personne.",
+    "nobody": "Personne à afficher avec ces choix.",
+    "content": "Contenu",
+    "layouts": {
+      "children": "Enfants",
+      "families": "Enfants et petits-enfants",
+      "lineage": "Lignée paternelle"
+    },
+    "who": "Qui afficher",
+    "filters": {
+      "all": "Tous",
+      "sons": "Fils",
+      "daughters": "Filles"
+    },
+    "style": "Style",
+    "styles": {
+      "jardin": "Jardin",
+      "mosquee": "Mosquée",
+      "or": "Arbre d'or",
+      "royal": "Bleu royal"
+    },
+    "script": "Écriture",
+    "scripts": {
+      "ar": "العربية",
+      "latin": "Français"
+    },
+    "missingArabic": "{count, plural, one {# personne n'a} other {# personnes n'ont}} pas encore de nom en arabe : leur nom français est utilisé.",
+    "title": "Titre",
+    "titles": {
+      "ar": {
+        "all": "جبوتك",
+        "sons": "أبناء",
+        "daughters": "بنات",
+        "families": "جبوتك",
+        "lineage": "شجرة النسب"
+      },
+      "latin": {
+        "all": "Les enfants de",
+        "sons": "Les fils de",
+        "daughters": "Les filles de",
+        "families": "La famille de",
+        "lineage": "La lignée de"
+      }
+    },
+    "sonOf": {
+      "ar": "بن",
+      "latin": "fils de"
+    },
+    "daughterOf": {
+      "ar": "بنت",
+      "latin": "fille de"
+    },
+    "includePrivate": "{count, plural, one {Inclure # personne privée} other {Inclure # personnes privées}}",
+    "privateWarning": "Une image partagée ne peut plus être reprise. Demandez leur accord d'abord.",
+    "privateSubject": "Cette personne est privée. Cochez la case pour créer son affiche.",
+    "alt": "Affiche {page} sur {total}",
+    "share": "Partager",
+    "download": "Télécharger"
   }
 }

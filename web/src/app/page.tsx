@@ -16,6 +16,8 @@ const SPECIMEN_PERSON: Person = {
   owning_family_tree_id: 0,
   first_name: "Prénom",
   last_name: "Nom",
+  name_ar: null,
+  birth_order: null,
   gender: "female",
   birth_date: null,
   death_date: null,

@@ -74,6 +74,10 @@ export interface Person {
   owning_family_tree_id: number;
   first_name: string;
   last_name: string;
+  // Full name in Arabic script as the family writes it, title included.
+  name_ar: string | null;
+  // Rank among siblings, 1 = eldest.
+  birth_order: number | null;
   gender: "male" | "female";
   birth_date: string | null;
   death_date: string | null;

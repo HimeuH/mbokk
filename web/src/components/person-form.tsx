@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,8 +25,11 @@ export function PersonForm({
   error,
   onSubmit,
 }: PersonFormProps) {
+  const t = useTranslations("Person");
   const [firstName, setFirstName] = useState(initial?.first_name ?? "");
   const [lastName, setLastName] = useState(initial?.last_name ?? "");
+  const [nameAr, setNameAr] = useState(initial?.name_ar ?? "");
+  const [birthOrder, setBirthOrder] = useState(initial?.birth_order?.toString() ?? "");
   const [gender, setGender] = useState<"male" | "female">(
     initial?.gender ?? "male",
   );
@@ -43,6 +47,9 @@ export function PersonForm({
         const formData = new FormData();
         formData.set("first_name", firstName);
         formData.set("last_name", lastName);
+        // Always sent, even empty, so they can be cleared again.
+        formData.set("name_ar", nameAr.trim());
+        formData.set("birth_order", birthOrder);
         formData.set("gender", gender);
         if (birthDate) formData.set("birth_date", birthDate);
         if (deathDate) formData.set("death_date", deathDate);
@@ -67,6 +74,29 @@ export function PersonForm({
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
             required
+          />
+        </label>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-2">
+          <span className="font-mono text-xs text-muted-foreground">{t("nameAr")}</span>
+          <Input
+            dir="rtl"
+            lang="ar"
+            placeholder={t("nameArHint")}
+            value={nameAr}
+            onChange={(e) => setNameAr(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-2">
+          <span className="font-mono text-xs text-muted-foreground">{t("birthOrder")}</span>
+          <Input
+            type="number"
+            min={1}
+            max={200}
+            value={birthOrder}
+            onChange={(e) => setBirthOrder(e.target.value)}
           />
         </label>
       </div>

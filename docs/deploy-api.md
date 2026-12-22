@@ -110,6 +110,15 @@ cd /opt/mbokk
 docker compose -f docker-compose.prod.yml exec app php artisan db:seed --class=FamilyTreeSeeder --force
 ```
 
+To load the Syll family (safe to re-run, it does nothing if the tree already has
+people), pass the phone number of the account that should own the tree. Without
+it the tree belongs to a placeholder account nobody can log in to:
+
+```bash
+docker compose -f docker-compose.prod.yml exec -e SEED_OWNER_PHONE=+221XXXXXXXXX app \
+  php artisan db:seed --class=SyllFamilySeeder --force
+```
+
 ## Operations
 
 Smoke test (expect `200` and `"success":true`):

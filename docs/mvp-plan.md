@@ -22,7 +22,7 @@ Decisions already locked in during planning:
 - `family_trees`: id, name, slug, description, owner_user_id, created_at
 - `tree_members`: family_tree_id, user_id, role (owner | admin | contributor)
 - `invite_tokens`: token, user_id, family_tree_id, role, invited_by_user_id, expires_at, used_at
-- `people`: id, owning_family_tree_id, first_name, last_name, gender, birth_date, death_date, bio, photo_path, is_public (bool, default true), created_by
+- `people`: id, owning_family_tree_id, first_name, last_name, name_ar (nullable), gender, birth_order (nullable), birth_date, death_date, bio, photo_path, is_public (bool, default true), created_by
 - `relationships`: id, person_id, related_person_id, type (parent_of | spouse_of), marriage_date (nullable), start_date, end_date — spouse rows support polygamy (multiple spouse_of rows per person); parent/child and spouse relationships can reference people owned by *different* trees, which is how cross-family links happen naturally without a separate "link" table.
 - `edit_proposals`: id, family_tree_id, proposer_user_id, target_type (person | relationship), target_id (nullable, null = new record), payload (json), status (pending | approved | rejected), reviewed_by, reviewed_at
 
@@ -84,6 +84,16 @@ Also added: `PersonPolicy::view()` (public people visible to any authenticated u
 - [x] Rebuild the tree view (zoom/pan) from `mbacke-genealogy-app.tsx` as a reusable Next.js component, generalized for any tree's data — `FamilyTreeView` computes generation depth via Kahn's algorithm over `parent_of` edges (handles multi-parent people correctly, unlike the reference file's static `generation` field) instead of relying on a stored value; `GET /trees/{slug}` now also returns `relationships` (only edges between two people already in that response) so the frontend doesn't need N+1 requests. Zoom in/out/reset only — the reference file's "pan" was decorative (no working drag), so nothing was lost by not porting it.
 - [x] Person detail page — SSR/SSG for SEO on public profiles — `PersonProfileController` (`GET /people/{id}`, unauthenticated, numeric-constrained route so it doesn't shadow `/people/search`), only ever serves `is_public` people and filters their relationships to public counterparts (so a public profile can't leak a private relative's identity). Frontend: `/people/[id]`, server-rendered, `generateMetadata()` for the page title.
 - [x] Loading/empty/error states throughout — `loading.tsx`/`error.tsx`/`not-found.tsx` added for the two new SSR routes (`/search`, `/people/[id]`); existing client pages already had manual loading/error text from earlier phases.
+
+### Family posters (requested 2026-12-22, built ahead of Phase 8)
+Shareable pictures in the style families already exchange on WhatsApp, generated from the register.
+- [x] `people.name_ar` (full name as the family writes it, title included, never auto-transliterated) and `people.birth_order` — both optional, editable in `PersonForm`, searchable (`name_ar`), and carried by edit proposals. No separate title field: spellings vary by family (سرين, شرج, سرج), so the title is part of the name.
+- [x] `GET /people/{id}/poster` — `PersonPosterController`, public with optional auth; children, grandchildren and paternal line across trees
+- [x] `PosterStudio`: three layouts (children, children + grandchildren, paternal line), four styles, Arabic or French, editable title, share sheet or download. Private people are off by default.
+- [x] `SyllFamilySeeder` — the Syll family of Taïba, in Arabic, from the family's posters
+- [ ] Family to confirm: the unlinked branches and doubtful readings listed in the seeder's comments; the Ndiaye and Mame Abdallah posters are not seeded
+- [ ] Latin spellings for the Syll family (first/last name currently hold Arabic text)
+- [ ] Read an existing poster photo to pre-fill a tree, with a person checking every name
 
 ### Phase 8 — PWA & offline
 - [ ] Serwist service worker: cache shell + visited tree/person data — *partial*: `web/src/app/sw.ts` precaches the shell with Serwist's default runtime caching; nothing specific to trees/people, offline behaviour not verified

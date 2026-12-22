@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { GriotMode } from "@/components/griot-mode";
 import { PersonCard } from "@/components/person-card";
 import { PhotoFrame } from "@/components/photo-frame";
+import { PosterStudio } from "@/components/poster-studio";
 import { Seal } from "@/components/seal";
 import { Button } from "@/components/ui/button";
 import { categorizeRelationships } from "@/lib/relationships";
@@ -64,9 +65,12 @@ export function TreePersonPanel({
         )}
       </div>
 
-      <Button variant="outline" size="sm" className="w-fit" onClick={() => setGriotOpen(true)}>
-        Raconter cette lignée
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" className="w-fit" onClick={() => setGriotOpen(true)}>
+          Raconter cette lignée
+        </Button>
+        <PosterStudio key={person.id} personId={person.id} />
+      </div>
       <GriotMode
         open={griotOpen}
         onOpenChange={setGriotOpen}

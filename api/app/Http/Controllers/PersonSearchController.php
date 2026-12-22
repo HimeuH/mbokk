@@ -33,7 +33,8 @@ class PersonSearchController extends Controller
                 // whereLike() compiles to ILIKE on Postgres, plain LIKE elsewhere.
                 $term = '%'.$request->string('q').'%';
                 $query->whereLike('first_name', $term)
-                    ->orWhereLike('last_name', $term);
+                    ->orWhereLike('last_name', $term)
+                    ->orWhereLike('name_ar', $term);
             })
             ->where(function ($query) use ($treeIds) {
                 $query->where('is_public', true)

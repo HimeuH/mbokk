@@ -11,6 +11,7 @@ import { LineageRail } from "@/components/lineage-rail";
 import { PersonCard } from "@/components/person-card";
 import { PersonForm, type PersonFormValues } from "@/components/person-form";
 import { PersonRelationships } from "@/components/person-relationships";
+import { PosterStudio } from "@/components/poster-studio";
 import { TreeMembers } from "@/components/tree-members";
 import { TreePersonPanel } from "@/components/tree-person-panel";
 import { apiFetch, ApiError, firstErrorMessage } from "@/lib/api-client";
@@ -66,6 +67,7 @@ export default function TreeDetailPage() {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["trees", slug] });
     queryClient.invalidateQueries({ queryKey: ["tree-people", slug] });
+    queryClient.invalidateQueries({ queryKey: ["poster"] });
   };
 
   const createPerson = useMutation({
@@ -289,6 +291,7 @@ export default function TreeDetailPage() {
                   />
                   {expandedPersonId === person.id && (
                     <div className="flex flex-col gap-4 border-t border-border bg-muted/40 px-4 py-4">
+                      <PosterStudio personId={person.id} />
                       {is_member && (
                         <div className="flex flex-wrap gap-2">
                           <Button
