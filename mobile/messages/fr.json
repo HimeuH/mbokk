@@ -1,11 +1,81 @@
 {
   "Common": {
     "back": "Retour",
+    "erase": "Effacer",
     "loading": "Chargement",
     "loadError": "Impossible de charger. Vérifiez votre connexion.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "next": "Suivant",
+    "later": "Plus tard",
+    "step": "Étape {step} sur {total}"
+  },
+  "Errors": {
+    "offline": "Pas de connexion. Vérifiez votre réseau, puis réessayez.",
+    "failed": "Cela n'a pas marché. Réessayez."
+  },
+  "Welcome": {
+    "title": "La mémoire de votre famille",
+    "body": "Vos ancêtres, leurs enfants, leurs histoires.",
+    "enter": "Entrer",
+    "invited": "J'ai une invitation",
+    "newFamily": "Nouvelle famille",
+    "pasteHelp": "Dans WhatsApp, copiez le message d'invitation. Puis revenez ici et appuyez encore."
+  },
+  "Phone": {
+    "title": "Votre numéro",
+    "erase": "Effacer",
+    "next": "Suivant",
+    "changeCountry": "Changer de pays, {country}",
+    "countries": {
+      "SN": "Sénégal",
+      "GM": "Gambie",
+      "MR": "Mauritanie",
+      "ML": "Mali",
+      "GN": "Guinée",
+      "CI": "Côte d'Ivoire",
+      "GA": "Gabon",
+      "MA": "Maroc",
+      "FR": "France",
+      "IT": "Italie",
+      "ES": "Espagne",
+      "BE": "Belgique",
+      "US": "États-Unis"
+    }
+  },
+  "Code": {
+    "enter": "Votre code",
+    "choose": "Choisissez un code",
+    "chooseBody": "Quatre chiffres. Il vous servira à revenir sur un autre téléphone.",
+    "again": "Encore une fois",
+    "mismatch": "Les deux codes sont différents. Recommencez.",
+    "typed": "{count} chiffres sur 4"
+  },
+  "Invite": {
+    "title": "On vous invite",
+    "body": "Entrez dans le registre de votre famille.",
+    "enter": "Entrer",
+    "expired": "Cette invitation ne marche plus. Demandez-en une nouvelle à votre famille."
+  },
+  "NewFamily": {
+    "yourName": "Votre nom",
+    "familyName": "Le nom de la famille",
+    "familyPlaceholder": "Famille Diop"
+  },
+  "Help": {
+    "short": "Aide",
+    "title": "Besoin d'aide ?",
+    "body": "Votre famille peut vous laisser entrer. Quelle famille ?",
+    "search": "Nom de la famille",
+    "none": "Aucune famille trouvée.",
+    "ask": "Demander à la famille",
+    "sent": "Demande envoyée",
+    "sentBody": "Quand la famille dit oui, elle vous envoie une invitation.",
+    "done": "Terminé"
   },
   "Home": {
-    "title": "Ma famille"
+    "title": "Mes familles",
+    "empty": "Pas encore de famille",
+    "create": "Créer ma famille",
+    "leave": "Sortir"
   }
 }
