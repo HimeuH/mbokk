@@ -18,7 +18,7 @@ export function Field({ label, error, ...input }: FieldProps) {
         placeholderTextColor={color.inkSoft}
         selectionColor={color.brand}
         {...input}
-        style={[styles.input, !!error && { borderColor: color.no }, input.multiline && styles.multiline]}
+        style={[styles.input, !!error && { borderColor: color.no }, input.multiline && styles.multiline, input.style]}
       />
       {error && <Notice tone="no">{error}</Notice>}
     </View>

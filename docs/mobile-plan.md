@@ -12,8 +12,9 @@ One pull request per step, stacked in this order:
 - [x] 4. Family list, person page, story
 - [x] 5. Family tree, one person in the middle
 - [x] 6. Add a relative, one question at a time
-- [ ] 7. Search, and "how are we related?"
-- [ ] 8. Approve, invite, Me
+- [x] 7. Change a person: photo, story, names, years, who can see them
+- [ ] 8. Search, and "how are we related?"
+- [ ] 9. Approve, invite, Me
 
 ## Decided
 
