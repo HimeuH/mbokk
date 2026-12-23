@@ -14,9 +14,11 @@ interface ScreenProps {
   inTabs?: boolean;
   onRefresh?: () => void;
   refreshing?: boolean;
+  /** The content is a list that scrolls by itself. */
+  list?: boolean;
 }
 
-export function Screen({ children, header, footer, tone = "light", inTabs, onRefresh, refreshing }: ScreenProps) {
+export function Screen({ children, header, footer, tone = "light", inTabs, onRefresh, refreshing, list }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
@@ -31,6 +33,9 @@ export function Screen({ children, header, footer, tone = "light", inTabs, onRef
       ]}
     >
       {header}
+      {list ? (
+        <View style={[styles.fill, styles.list]}>{children}</View>
+      ) : (
       <ScrollView
         style={styles.fill}
         contentContainerStyle={styles.content}
@@ -41,6 +46,7 @@ export function Screen({ children, header, footer, tone = "light", inTabs, onRef
       >
         {children}
       </ScrollView>
+      )}
       {footer && <View style={styles.footer}>{footer}</View>}
     </KeyboardAvoidingView>
   );
@@ -49,5 +55,6 @@ export function Screen({ children, header, footer, tone = "light", inTabs, onRef
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: space.l, paddingBottom: space.xl, width: "100%", maxWidth: 560, alignSelf: "center" },
+  list: { width: "100%", maxWidth: 560, alignSelf: "center" },
   footer: { paddingHorizontal: space.l, paddingVertical: space.m, gap: space.m, width: "100%", maxWidth: 560, alignSelf: "center" },
 });

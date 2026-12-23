@@ -9,7 +9,7 @@ One pull request per step, stacked in this order:
 - [x] 1. Design system and rules (`docs/design-system.md`, `CLAUDE.md`)
 - [x] 2. Foundation: project, tokens, UI components, translations, CI
 - [x] 3. Sign in: invitation, phone number, code, help
-- [ ] 4. Family list, person page, story
+- [x] 4. Family list, person page, story
 - [ ] 5. Family tree, one person in the middle
 - [ ] 6. Add a relative, one question at a time
 - [ ] 7. Search, and "how are we related?"

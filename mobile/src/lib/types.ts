@@ -24,3 +24,43 @@ export interface AuthResult {
   user: User;
   token: string;
 }
+
+export interface Person {
+  id: number;
+  owning_family_tree_id: number;
+  first_name: string;
+  last_name: string;
+  /** Full name in Arabic script as the family writes it, title included. */
+  name_ar: string | null;
+  gender: "male" | "female";
+  /** Rank among siblings, 1 = eldest. */
+  birth_order: number | null;
+  birth_date: string | null;
+  death_date: string | null;
+  bio: string | null;
+  photo_url: string | null;
+  is_public: boolean;
+  /** Only on search results and public profiles. */
+  family_tree?: { id: number; name: string; slug: string };
+}
+
+export interface Edge {
+  id: number;
+  /** The parent, for `parent_of`. */
+  person_id: number;
+  related_person_id: number;
+  type: "parent_of" | "spouse_of";
+}
+
+export interface Relationship extends Edge {
+  person: Person;
+  related_person: Person;
+}
+
+export interface TreeDetail {
+  tree: FamilyTree;
+  people: Person[];
+  relationships: Edge[];
+  is_member: boolean;
+  role: TreeRole | null;
+}
