@@ -28,7 +28,8 @@ class SearchController extends Controller
         $people = Person::query()
             ->public()
             ->where(fn ($query) => $query->whereLike('first_name', $term)
-                ->orWhereLike('last_name', $term))
+                ->orWhereLike('last_name', $term)
+                ->orWhereLike('name_ar', $term))
             ->with('owningFamilyTree')
             ->limit(20)
             ->get();

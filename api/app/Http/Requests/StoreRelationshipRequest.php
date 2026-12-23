@@ -51,6 +51,20 @@ class StoreRelationshipRequest extends FormRequest
                 return;
             }
 
+            // Viewing, not editing: the target may belong to any tree, but the
+            // response returns their record. Same message as an unknown id, so
+            // guessing ids doesn't reveal which private people exist.
+            $related = Person::find($relatedId);
+
+            if ($related && ! $this->user()->can('view', $related)) {
+                $validator->errors()->add(
+                    'related_person_id',
+                    __('validation.exists', ['attribute' => __('validation.attributes.related_person_id')]),
+                );
+
+                return;
+            }
+
             if ($type === 'parent_of' && Person::wouldCreateCycle($person->id, $relatedId)) {
                 $validator->errors()->add(
                     'related_person_id',

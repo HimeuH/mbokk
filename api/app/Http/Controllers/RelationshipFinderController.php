@@ -16,7 +16,9 @@ class RelationshipFinderController extends Controller
      * Shortest connecting path between two people, BFS over `relationships`
      * treated as an undirected graph (works across trees, same as adding a
      * relationship does). Requires both people to be viewable by the caller
-     * (public, or their own tree) — same bar as any other person read.
+     * (public, or their own tree) — same bar as any other person read, and it
+     * applies to everyone in between too: paths never run through someone the
+     * caller may not see.
      */
     public function __invoke(Request $request, Person $person, Person $other): JsonResponse
     {
@@ -27,8 +29,14 @@ class RelationshipFinderController extends Controller
             return ApiResponse::success(['path' => []]);
         }
 
+        $visible = Person::visibleTo($request->user())->pluck('id')->flip();
+
         $adjacency = [];
         foreach (Relationship::all(['person_id', 'related_person_id', 'type']) as $relationship) {
+            if (! isset($visible[$relationship->person_id], $visible[$relationship->related_person_id])) {
+                continue;
+            }
+
             $adjacency[$relationship->person_id][] = [
                 'to' => $relationship->related_person_id,
                 'type' => $relationship->type,

@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(FamilyTreeSeeder::class);
+        // Order matters: the Syll seeder links to a person in the Mbacké tree.
+        $this->call([FamilyTreeSeeder::class, SyllFamilySeeder::class]);
     }
 }

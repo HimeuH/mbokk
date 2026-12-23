@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { GriotTrigger } from "@/components/griot-trigger";
 import { PersonCard } from "@/components/person-card";
 import { PhotoFrame } from "@/components/photo-frame";
+import { PosterStudio } from "@/components/poster-studio";
 import { Seal } from "@/components/seal";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { categorizeRelationships } from "@/lib/relationships";
@@ -94,11 +95,14 @@ export default async function PersonProfilePage({
 
       {person.bio && <p className="text-muted-foreground">{person.bio}</p>}
 
-      <GriotTrigger
-        person={person}
-        relationships={relationships}
-        categorized={{ parents, spouses, children }}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <GriotTrigger
+          person={person}
+          relationships={relationships}
+          categorized={{ parents, spouses, children }}
+        />
+        <PosterStudio personId={person.id} />
+      </div>
 
       <section>
         <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">

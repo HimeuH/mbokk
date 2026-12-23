@@ -24,6 +24,8 @@ class UpdatePersonRequest extends FormRequest
             'first_name' => ['sometimes', 'required', 'string', 'max:255'],
             'last_name' => ['sometimes', 'required', 'string', 'max:255'],
             'gender' => ['sometimes', 'required', 'in:male,female'],
+            'name_ar' => ['nullable', 'string', 'max:255'],
+            'birth_order' => ['nullable', 'integer', 'between:1,200'],
             'birth_date' => ['nullable', 'date'],
             'death_date' => ['nullable', 'date', 'after_or_equal:birth_date'],
             'bio' => ['nullable', 'string'],

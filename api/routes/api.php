@@ -6,6 +6,7 @@ use App\Http\Controllers\EditProposalController;
 use App\Http\Controllers\FamilyTreeController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\PersonPosterController;
 use App\Http\Controllers\PersonProfileController;
 use App\Http\Controllers\PersonSearchController;
 use App\Http\Controllers\RelationshipController;
@@ -34,6 +35,10 @@ Route::get('/search', SearchController::class);
 // Public person profile (Phase 7, SEO) — numeric constraint so this never
 // shadows the literal `/people/search` route below.
 Route::get('/people/{person}', PersonProfileController::class)->whereNumber('person');
+
+// Data for a shareable family poster — public, but a Bearer token widens it to
+// the private people of the caller's own trees (PersonPosterController).
+Route::get('/people/{person}/poster', PersonPosterController::class)->whereNumber('person');
 
 // Public — reaching someone with no session at all is the point (the
 // self-serve half of the no-recovery gap, see docs/mvp-plan.md Phase 2).

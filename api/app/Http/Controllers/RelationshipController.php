@@ -17,14 +17,21 @@ class RelationshipController extends Controller
 {
     /**
      * All relationships involving this person, either side — used to render
-     * the "current relations" list before adding a new one.
+     * the "current relations" list before adding a new one. A relative the
+     * caller may not view is left out, not just the person asked about: being
+     * linked to a public person must not expose a private one.
      */
     public function index(Request $request, Person $person): JsonResponse
     {
         Gate::authorize('view', $person);
 
-        $relationships = Relationship::where('person_id', $person->id)
-            ->orWhere('related_person_id', $person->id)
+        $visible = fn ($query) => $query->visibleTo($request->user());
+
+        $relationships = Relationship::query()
+            ->where(fn ($query) => $query->where('person_id', $person->id)
+                ->orWhere('related_person_id', $person->id))
+            ->whereHas('person', $visible)
+            ->whereHas('relatedPerson', $visible)
             ->with(['person', 'relatedPerson'])
             ->get();
 

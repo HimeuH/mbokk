@@ -27,6 +27,8 @@ class StorePersonRequest extends FormRequest
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'gender' => ['required', 'in:male,female'],
+            'name_ar' => ['nullable', 'string', 'max:255'],
+            'birth_order' => ['nullable', 'integer', 'between:1,200'],
             'birth_date' => ['nullable', 'date'],
             'death_date' => ['nullable', 'date', 'after_or_equal:birth_date'],
             'bio' => ['nullable', 'string'],

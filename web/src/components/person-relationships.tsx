@@ -62,8 +62,10 @@ export function PersonRelationships({ person, slug }: { person: Person; slug: st
     enabled: query.trim().length >= 2,
   });
 
-  const invalidate = () =>
+  const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["relationships", person.id] });
+    queryClient.invalidateQueries({ queryKey: ["poster"] });
+  };
 
   const addRelationship = useMutation({
     mutationFn: () =>

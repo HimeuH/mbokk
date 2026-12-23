@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 
 #[Fillable([
-    'owning_family_tree_id', 'first_name', 'last_name', 'gender',
+    'owning_family_tree_id', 'first_name', 'last_name', 'name_ar', 'gender', 'birth_order',
     'birth_date', 'death_date', 'bio', 'photo_path', 'is_public', 'created_by',
 ])]
 class Person extends Model
@@ -24,6 +24,7 @@ class Person extends Model
             'birth_date' => 'date',
             'death_date' => 'date',
             'is_public' => 'boolean',
+            'birth_order' => 'integer',
         ];
     }
 
@@ -82,6 +83,17 @@ class Person extends Model
     public function scopePublic(Builder $query): void
     {
         $query->where('is_public', true);
+    }
+
+    /**
+     * Query form of PersonPolicy::view() — public people, plus the private
+     * ones of trees the user belongs to. Keep the two in step.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where('is_public', true)
+            ->orWhereIn('owning_family_tree_id', TreeMember::where('user_id', $user->id)->select('family_tree_id')));
     }
 
     /**
