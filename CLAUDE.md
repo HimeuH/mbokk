@@ -55,6 +55,13 @@ pnpm lint
 pnpm typecheck                 # tsc --noEmit
 ```
 
+### Mobile (`/mobile`, run from that directory)
+```bash
+pnpm install
+pnpm start                     # Expo dev server
+pnpm typecheck && pnpm lint && pnpm test
+```
+
 ### Checks (repo root)
 ```bash
 make fix                       # Pint + eslint --fix
@@ -114,6 +121,10 @@ make install-hooks             # once per clone: pre-push hook running `make che
   - `src/components/poster-studio.tsx` + `src/lib/poster/` — "Créer l'affiche", mounted on the public profile, `TreePersonPanel` and the list row. `content.ts` picks who and what is printed (privacy filter, numbering), `render.ts` draws on a canvas in the browser, `styles.ts` holds the four artwork palettes (deliberately outside `globals.css`). Names are always real text over drawn artwork — never AI-generated images, which misspell them; not Satori/`next/og` either, which can't shape Arabic. Files are rendered before the tap because iOS only opens the share sheet during one.
   - `src/lib/life-dates.ts` — `lifeDates()`, the only way to print a person's dates. A missing death date means "not recorded", never "alive": most people here are ancestors.
   - `src/lib/use-mounted.ts` — hydration-safe "mounted" flag; use it instead of `useEffect(() => setMounted(true), [])`, which fails lint.
+- `mobile/` — Expo phone app (Expo Router). `pnpm` with a hoisted layout, separate from `web/`. CI: `.github/workflows/ci-mobile.yml`.
+  - `src/theme/tokens.ts` — every colour, size and font; ESLint rejects hex values, `left`/`right` styles and React Native's own `Text` anywhere else.
+  - `src/components/ui/` — the design system. `Avatar` draws a figure without a face when there is no photo: never invent what an ancestor looked like.
+  - `messages/fr.json` + `src/lib/i18n.tsx` — `use-intl`, same ICU format as the website's next-intl.
 - `docker-compose.yml` — Postgres for local dev only. Production is `api/docker-compose.prod.yml`.
 - `infra/deploy.sh` — server-side deploy script, installed by hand on the VPS (never by the pipeline). `infra/proxy/mbokk.conf` is the retired droplet's vhost, unused.
 - `mbacke-genealogy-app.tsx` — original single-file demo, hardcoded to the Mbacké/Mouride lineage. Source of `familyDataStore` seed data (see Phase 1) and the tree-visualization UI to be generalized (see Phase 7). Do not extend this file further — it is scaffolding input, not the app.
