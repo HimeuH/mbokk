@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet } from "react-native";
 import { Avatar, Text } from "@/components/ui";
+import type { AvatarPerson } from "@/components/ui/avatar";
 import { fullName } from "@/lib/person";
 import type { Person } from "@/lib/types";
 import { space } from "@/theme/tokens";
 
-interface FaceProps {
-  person: Person;
+interface FaceBase {
   /** Who they are here: "Père", "Épouse". Their name goes below it. */
   role?: string;
   size?: number;
@@ -13,9 +13,13 @@ interface FaceProps {
   onPress?: () => void;
 }
 
+/** A real person, or a figure standing for a kind of person ("Fille"). */
+type FaceProps = FaceBase & ({ person: Person; label?: undefined } | { person: AvatarPerson; label: string });
+
 /** A face with its name: always a person, always pressable to open them. */
-export function Face({ person, role, size = 72, ring, onPress }: FaceProps) {
-  const name = fullName(person);
+export function Face({ role, size = 72, ring, onPress, ...who }: FaceProps) {
+  const { person } = who;
+  const name = who.label ?? fullName(who.person);
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,7 +33,7 @@ export function Face({ person, role, size = 72, ring, onPress }: FaceProps) {
           {role}
         </Text>
       )}
-      <Text variant="small" tone={role ? "inkSoft" : "ink"} center numberOfLines={4}>
+      <Text variant={who.label ? "label" : "small"} tone={role ? "inkSoft" : "ink"} center numberOfLines={4}>
         {name}
       </Text>
     </Pressable>

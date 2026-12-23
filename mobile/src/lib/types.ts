@@ -64,3 +64,18 @@ export interface TreeDetail {
   is_member: boolean;
   role: TreeRole | null;
 }
+
+export type Relation = "parent" | "child" | "spouse";
+
+export interface EditProposal {
+  id: number;
+  proposer?: { id: number; name: string | null; phone: string };
+  target_type: "person" | "relationship";
+  target_id: number | null;
+  action: "create" | "update" | "delete";
+  fields: Record<string, string | number | boolean | null> | null;
+  /** The link a proposed person comes with. */
+  relative: { relative_id: number; relation: Relation; other_parent_id: number | null } | null;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+}

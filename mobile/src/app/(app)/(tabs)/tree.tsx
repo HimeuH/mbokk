@@ -1,6 +1,6 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { BackHandler, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { Face } from "@/components/face";
 import { TreeLines } from "@/components/tree-lines";
@@ -8,6 +8,7 @@ import { Avatar, Button, Empty, Header, LoadError, Loading, Screen, Text } from 
 import { fullName, lifeDates } from "@/lib/person";
 import { useFamily, usePerson } from "@/lib/queries";
 import type { Person } from "@/lib/types";
+import { useBackStep } from "@/lib/use-back-step";
 import { color, radius, space } from "@/theme/tokens";
 
 /** Faces per row, so names stay readable on a small phone. */
@@ -52,16 +53,7 @@ function Walk({ start }: { start: number }) {
   const back = useCallback(() => setTrail((steps) => steps.slice(0, -1)), []);
   const go = (next: Person) => setTrail((steps) => [...steps, next.id]);
 
-  // The phone's own back button walks back through the tree first.
-  useFocusEffect(
-    useCallback(() => {
-      const listener = BackHandler.addEventListener("hardwareBackPress", () => {
-        if (canGoBack) back();
-        return canGoBack;
-      });
-      return () => listener.remove();
-    }, [canGoBack, back]),
-  );
+  useBackStep(canGoBack, back);
 
   const header = <Header title={t("title")} back={canGoBack} onBack={back} />;
   if (!person || !relatives) {

@@ -100,7 +100,8 @@
     "private": "Visible par la famille seulement",
     "notFound": "Cette personne n'est pas visible.",
     "noRelatives": "Pas encore de famille enregistrée",
-    "seeInTree": "Voir dans l'arbre"
+    "seeInTree": "Voir dans l'arbre",
+    "addRelative": "Ajouter à sa famille"
   },
   "Story": {
     "next": "Suivant",
@@ -110,11 +111,67 @@
   },
   "Tabs": {
     "family": "Famille",
-    "tree": "Arbre"
+    "tree": "Arbre",
+    "add": "Ajouter"
   },
   "Tree": {
     "title": "Arbre",
     "open": "Voir cette personne",
     "empty": "Pas encore d'arbre"
+  },
+  "Kin": {
+    "father": "Père",
+    "mother": "Mère",
+    "husband": "Époux",
+    "wife": "Épouse",
+    "son": "Fils",
+    "daughter": "Fille",
+    "man": "Un homme",
+    "woman": "Une femme"
+  },
+  "Add": {
+    "title": "Ajouter",
+    "whose": "Dans la famille de qui ?",
+    "noFamily": "Créez d'abord votre famille",
+    "first": "Ajouter la première personne",
+    "firstBody": "Commencez par l'ancêtre le plus ancien que vous connaissez",
+    "notHere": "Cette personne n'est pas dans ce registre",
+    "who": "Qui ajouter ?",
+    "whichMother": "Qui est la mère ?",
+    "whichFather": "Qui est le père ?",
+    "unknown": "Je ne sais pas",
+    "photo": "Une photo ?",
+    "noPhoto": "Sans photo",
+    "name": "Son nom",
+    "same": "Est-ce la même personne ?",
+    "sameBody": "Ce nom est déjà dans le registre. Si c'est la même personne, touchez-la.",
+    "someoneElse": "Non, quelqu'un d'autre",
+    "check": "C'est bien ça ?",
+    "kinOf": "{kin, select, father {Père} mother {Mère} husband {Époux} wife {Épouse} son {Fils} daughter {Fille} other {Famille}} de {names}",
+    "visible": "Qui peut voir cette personne ?",
+    "everyone": "Tout le monde",
+    "familyOnly": "La famille seulement",
+    "add": "Ajouter",
+    "added": "Ajouté au registre",
+    "sent": "Demande envoyée",
+    "sentBody": "La famille doit dire oui.",
+    "see": "Voir la page",
+    "another": "Ajouter encore quelqu'un",
+    "done": "Terminé"
+  },
+  "Photo": {
+    "hint": "Vous pouvez aussi photographier une vieille photo",
+    "take": "Prendre une photo",
+    "choose": "Choisir une photo",
+    "denied": "Autorisez l'appareil photo dans les réglages du téléphone, ou choisissez une photo.",
+    "failed": "La photo n'a pas pu être ouverte."
+  },
+  "Name": {
+    "first": "Prénom",
+    "last": "Nom de famille"
+  },
+  "Search": {
+    "name": "Chercher un nom",
+    "nobody": "Personne avec ce nom"
   }
 }
