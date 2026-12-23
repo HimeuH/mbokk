@@ -10,6 +10,7 @@ use App\Models\Person;
 use App\Models\Relationship;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -35,13 +36,15 @@ class EditProposalController extends Controller
         abort_unless($proposal->status === 'pending', 422, 'Cette proposition a déjà été traitée.');
         $this->checkPin($request);
 
-        $this->applyProposal($proposal);
+        DB::transaction(function () use ($proposal, $request) {
+            $this->applyProposal($proposal);
 
-        $proposal->update([
-            'status' => 'approved',
-            'reviewed_by' => $request->user()->id,
-            'reviewed_at' => now(),
-        ]);
+            $proposal->update([
+                'status' => 'approved',
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
+        });
 
         return ApiResponse::success(new EditProposalResource($proposal));
     }
@@ -94,13 +97,24 @@ class EditProposalController extends Controller
     {
         $action = $proposal->payload['action'] ?? null;
         $fields = $proposal->payload['fields'] ?? [];
+        $relative = $proposal->payload['relative'] ?? null;
+
+        // Time passes between a proposal and its approval.
+        if ($relative) {
+            $ids = array_filter([$relative['relative_id'], $relative['other_parent_id']]);
+            abort_if(
+                Person::whereKey($ids)->count() < count($ids),
+                422,
+                'La personne liée à cette proposition a été supprimée.',
+            );
+        }
 
         match ([$proposal->target_type, $action]) {
-            ['person', 'create'] => Person::create([
+            ['person', 'create'] => Person::createWithRelative([
                 ...$fields,
                 'owning_family_tree_id' => $proposal->family_tree_id,
                 'created_by' => $proposal->proposer_user_id,
-            ]),
+            ], $relative),
             ['person', 'update'] => Person::findOrFail($proposal->target_id)->update($fields),
             ['person', 'delete'] => Person::findOrFail($proposal->target_id)->delete(),
             ['relationship', 'create'] => Relationship::create($fields),

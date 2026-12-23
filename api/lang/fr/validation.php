@@ -175,6 +175,9 @@ return [
         'is_public' => 'visibilité publique',
         'photo' => 'photo',
         'related_person_id' => 'personne liée',
+        'relative_id' => 'personne liée',
+        'relation' => 'lien de famille',
+        'other_parent_id' => 'autre parent',
         'description' => 'description',
     ],
 

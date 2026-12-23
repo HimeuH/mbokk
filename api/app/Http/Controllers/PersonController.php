@@ -62,12 +62,14 @@ class PersonController extends Controller
         $photoPath = $request->file('photo')?->store('people-photos', 'public');
 
         $fields = [
-            ...$request->safe()->except('photo', 'is_public'),
+            ...$request->safe()->except('photo', 'is_public', 'relative_id', 'relation', 'other_parent_id'),
             // Explicit, not left to the DB default — Eloquent won't reflect a
             // DB-applied default on the in-memory model returned by create().
             'is_public' => $request->boolean('is_public', true),
             'photo_path' => $photoPath,
         ];
+
+        $relative = $request->relative();
 
         // Owner/admin write directly; a contributor's FormRequest passed only
         // via `proposeCreate`, so it becomes an edit_proposals row instead.
@@ -77,17 +79,17 @@ class PersonController extends Controller
                 'proposer_user_id' => $request->user()->id,
                 'target_type' => 'person',
                 'target_id' => null,
-                'payload' => ['action' => 'create', 'fields' => $fields],
+                'payload' => ['action' => 'create', 'fields' => $fields, 'relative' => $relative],
             ]);
 
             return ApiResponse::success(new EditProposalResource($proposal), status: 202);
         }
 
-        $person = Person::create([
+        $person = Person::createWithRelative([
             ...$fields,
             'owning_family_tree_id' => $tree->id,
             'created_by' => $request->user()->id,
-        ]);
+        ], $relative);
 
         return ApiResponse::success(new PersonResource($person), status: 201);
     }

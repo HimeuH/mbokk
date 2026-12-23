@@ -24,6 +24,8 @@ class EditProposalResource extends JsonResource
             'target_id' => $this->target_id,
             'action' => $this->payload['action'] ?? null,
             'fields' => $this->payload['fields'] ?? null,
+            // Set when the proposed person comes with a link: ids + relation.
+            'relative' => $this->payload['relative'] ?? null,
             'status' => $this->status,
             'reviewed_by' => $this->reviewed_by,
             'reviewed_at' => $this->reviewed_at?->toIso8601String(),
