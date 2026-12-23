@@ -8,6 +8,8 @@ use App\Models\Person;
 use App\Models\TreeMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -127,6 +129,23 @@ class CreateRelativeTest extends TestCase
         $awa = Person::where('first_name', 'Awa')->sole();
         $this->assertLink($this->moussa->id, $awa->id, 'parent_of');
         $this->assertLink($fatou->id, $awa->id, 'parent_of');
+    }
+
+    public function test_the_reviewer_can_see_a_proposed_photo(): void
+    {
+        Storage::fake('public');
+        Sanctum::actingAs($this->contributor);
+
+        $proposal = $this->add([
+            'relative_id' => $this->moussa->id,
+            'relation' => 'child',
+            'photo' => UploadedFile::fake()->createWithContent('awa.png', base64_decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+            )),
+        ])->assertStatus(202)->json('data');
+
+        $this->assertStringContainsString($proposal['fields']['photo_path'], $proposal['photo_url']);
+        $this->assertNull($this->add([])->json('data.photo_url'));
     }
 
     public function test_a_proposal_whose_relative_was_deleted_stays_pending(): void
