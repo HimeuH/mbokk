@@ -24,6 +24,11 @@ services:
     image: nginx:1.27-alpine
     container_name: mbokk-web
     restart: unless-stopped
+    environment:
+      # Unused by nginx. It changes on every deploy, so compose recreates this
+      # container and it reads the new app.conf; otherwise it keeps running with
+      # the old file.
+      DEPLOYED_IMAGE: "${DOCKER_IMAGE}"
     volumes:
       - "app_public:/var/www/public:ro"
       - "storage_public:/var/www/storage-public:ro"

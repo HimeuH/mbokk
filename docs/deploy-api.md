@@ -24,8 +24,13 @@ Actions tab.
 **A rollback restores code, never schema.** Migrations are not reverted, so
 keep them compatible with the previous release.
 
-`/health` is answered by nginx itself. It does not prove that PHP or the
-database works, so run the smoke test below after a risky change.
+`/health` goes through nginx to PHP-FPM, so a deploy fails if nginx cannot
+reach the app. It does not prove that Laravel or the database works, so run the
+smoke test below after a risky change.
+
+nginx must reach the app as `mbokk-app`, never `app`: `mbokk-web` is also on the
+shared `edge` network, where another project's `app` can answer to that name.
+That took the API down with 502s (found 2026-12-23).
 
 ## What runs on the server
 
