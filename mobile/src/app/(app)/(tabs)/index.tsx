@@ -35,23 +35,23 @@ export default function Home() {
   const [choosing, setChoosing] = useState(false);
   const leave = <IconButton icon="leave" label={t("leave")} onPress={() => void signOut()} />;
 
-  if (trees.isPending) return <Screen>{<Loading />}</Screen>;
+  if (trees.isPending) return <Screen inTabs>{<Loading />}</Screen>;
   if (trees.isError)
     return (
-      <Screen header={<Header title={t("title")} action={leave} />}>
+      <Screen inTabs header={<Header title={t("title")} action={leave} />}>
         <LoadError onRetry={() => void trees.refetch()} />
       </Screen>
     );
   if (!tree)
     return (
-      <Screen header={<Header title={t("title")} action={leave} />}>
+      <Screen inTabs header={<Header title={t("title")} action={leave} />}>
         <CreateFamily />
       </Screen>
     );
 
   if (choosing) {
     return (
-      <Screen header={<Header back onBack={() => setChoosing(false)} title={t("choose")} />}>
+      <Screen inTabs header={<Header back onBack={() => setChoosing(false)} title={t("choose")} />}>
         {trees.data.map((option) => (
           <Row
             key={option.id}
@@ -70,7 +70,7 @@ export default function Home() {
   }
 
   return (
-    <Screen list header={<Header title={t("title")} action={leave} />}>
+    <Screen inTabs list header={<Header title={t("title")} action={leave} />}>
       {trees.data.length > 1 ? (
         <Pressable
           accessibilityRole="button"
