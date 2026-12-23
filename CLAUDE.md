@@ -20,6 +20,7 @@ Decided in `docs/mvp-plan.md` — do not re-debate these:
 |------------|----------------------------------------------------|------------------------------------------|
 | Backend    | Laravel 13 (PHP 8.5) + Sanctum token auth          | — FINAL, over NestJS/Node                |
 | Frontend   | Next.js 16 App Router + TypeScript + Tailwind v4   | — FINAL, over Vite/plain React. See `web/AGENTS.md` — breaking changes vs. older Next.js, read `node_modules/next/dist/docs/` before assuming an API |
+| Mobile     | Expo + React Native + TypeScript, Expo Router      | `/mobile`, Android first, same API as the website. See `docs/mobile-plan.md` |
 | DB         | PostgreSQL 16                                      | via `docker-compose.yml`, host port 5433 (5432 taken by local install) |
 | Data layer | TanStack Query (client-side auth'd views)         |                                          |
 | PWA        | Serwist + Dexie                                   | SW scaffolded (`web/src/app/sw.ts`); offline cache/queue logic is Phase 8 |
@@ -27,7 +28,7 @@ Decided in `docs/mvp-plan.md` — do not re-debate these:
 | i18n       | `next-intl`, scaffolded now, French-only content (`web/messages/fr.json`) | Wolof added post-MVP, no rewrite |
 | Design     | shadcn/ui (`base` library, not Radix) + custom Indigo & Brass Ledger theme | — FINAL. shadcn is behavior-only (accessible primitives); its default visual theme is fully overridden in `web/src/app/globals.css` |
 | Package mgr (web) | pnpm                                        | — FINAL, over npm/yarn. `web/package.json` pins `packageManager: pnpm@10.15.1` |
-| Repo       | Monorepo: `/api` (Laravel), `/web` (Next.js)       |                                          |
+| Repo       | Monorepo: `/api` (Laravel), `/web` (Next.js), `/mobile` (Expo) |                                          |
 
 ## Commands
 
@@ -136,10 +137,29 @@ make install-hooks             # once per clone: pre-push hook running `make che
 - Do not architect for national scale — this is explicitly a small/personal-project-scale system for now.
 - UI components are shadcn/ui (`base` library + Tailwind, copy-in) — do not pull in a separate styled component library (Mantine/Chakra/MUI) alongside it, and do not restore shadcn's default theme (see `web/src/app/globals.css`).
 
+## Product and Design Rules
+
+`docs/design-system.md` is the full reference; read it before building any screen.
+
+- The register is mostly about people who have **died**. NEVER imply someone is alive because a date is missing, and never add social features (feed, chat, reactions).
+- ALWAYS design for someone who cannot read: a face, an icon and a colour must be enough. Every icon still has a word beside it.
+- One meaning per colour: orange = voice, green = yes/next/send, red = no/delete, indigo = Mbokk. Never decorative, never the only signal.
+- One main action per screen. Touch targets 56 px (minimum 48), text never under 15 px.
+- NEVER ship a control that does nothing — e.g. no listen button until a recording exists.
+- Every screen handles loading, empty, error (with retry) and content.
+- Missing facts are left out, never guessed: dates, genders, relationships, spellings.
+- `/mobile`: colours, sizes and fonts come from `src/theme/tokens.ts`, components from `src/components/ui`, strings from `messages/`. Use `start`/`end`, not `left`/`right` — Wolof in Arabic letters reads right to left.
+
+## Working Rules
+
+- One pull request per topic, small enough to review in one sitting, and say in it what was checked and what was not.
+- A deploy that says "success" is not proof: open the live page or endpoint before reporting it works.
+- When a rule here stops being true, fix it in the same pull request.
+
 ## Coding Conventions
 
 - `people.name_ar` is typed by the family and includes the title — never transliterate it automatically. `birth_order` is the rank among siblings.
-- New backend code goes under `/api` (Laravel), new frontend under `/web` (Next.js) — do not create either at repo root.
+- New backend code goes under `/api` (Laravel), website code under `/web` (Next.js), phone app code under `/mobile` (Expo) — never at repo root.
 - Relationship rows use `type: parent_of | spouse_of`; spouse rows support polygamy (multiple `spouse_of` rows per person) — never model marriage as a single nullable spouse field.
 - French-only user-facing strings for MVP, routed through `next-intl` scaffolding even though only one locale ships — don't hardcode strings that bypass i18n.
 
@@ -159,6 +179,7 @@ make install-hooks             # once per clone: pre-push hook running `make che
 ## Key Files
 
 - `docs/mvp-plan.md` — canonical source of decisions, data model, and phase checklist; consult before making any architectural choice.
+- `docs/design-system.md` — meaning of colours, type, touch sizes and screen rules; `docs/mobile-plan.md` — the phone app's steps and what is deliberately left for later.
 - `docs/deploy-api.md` — how the API is deployed, configured and rolled back; read before touching `infra/`, `api/Dockerfile`, `api/docker/` or the deploy workflow.
 - `api/routes/api.php` — all backend routes live here, not `routes/web.php`.
 - `api/config/cors.php` — origin allowlist, driven by `FRONTEND_URL`. Also read via `config('app.frontend_url')` (`api/config/app.php`) to build shareable invite links in `TreeMemberController@store` — same env var, two consumers.
