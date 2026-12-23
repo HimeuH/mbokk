@@ -43,3 +43,9 @@ export const isComplete = (digits: string, country: Country) =>
 
 /** The one spelling the API stores (api/app/Support/PhoneNumber.php). */
 export const toInternational = (digits: string, country: Country) => `+${country.dial}${digits}`;
+
+/** "+221 77 555 01 42": for reading only, never sent back. */
+export function readablePhone(phone: string): string {
+  const country = countries.find(({ dial }) => phone.startsWith(`+${dial}`));
+  return country ? `+${country.dial} ${formatNational(phone.slice(country.dial.length + 1), country)}` : phone;
+}

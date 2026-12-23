@@ -8,7 +8,9 @@
     "next": "Suivant",
     "later": "Plus tard",
     "step": "Étape {step} sur {total}",
-    "close": "Fermer"
+    "close": "Fermer",
+    "yes": "Oui",
+    "no": "Non"
   },
   "Errors": {
     "offline": "Pas de connexion. Vérifiez votre réseau, puis réessayez.",
@@ -79,7 +81,6 @@
     "change": "Changer de famille, {name}",
     "empty": "Pas encore de famille",
     "create": "Créer ma famille",
-    "leave": "Sortir",
     "nobody": "Personne dans ce registre",
     "people": "{count, plural, one {# personne} other {# personnes}}"
   },
@@ -114,7 +115,8 @@
   "Tabs": {
     "family": "Famille",
     "tree": "Arbre",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "me": "Moi"
   },
   "Tree": {
     "title": "Arbre",
@@ -211,5 +213,65 @@
     "daughter": "sa fille",
     "husband": "son époux",
     "wife": "son épouse"
+  },
+  "Me": {
+    "title": "Moi",
+    "createCode": "Créer mon code",
+    "createCodeBody": "Pour revenir sur un autre téléphone",
+    "review": "À vérifier",
+    "waiting": "{count, plural, one {# demande} other {# demandes}}",
+    "nothingWaiting": "Rien pour le moment",
+    "invite": "Inviter la famille",
+    "leave": "Sortir",
+    "leaveBody": "Sortir de Mbokk sur ce téléphone ?",
+    "leaveNoCode": "Vous n'avez pas de code. Pour revenir, il faudra une nouvelle invitation.",
+    "stay": "Rester"
+  },
+  "Members": {
+    "title": "La famille sur Mbokk",
+    "invite": "Inviter quelqu'un",
+    "theirPhone": "Son numéro",
+    "canDo": "Que peut faire cette personne ?",
+    "contributor": "Proposer : la famille vérifie",
+    "admin": "Vérifier et inviter, comme moi",
+    "ready": "L'invitation est prête",
+    "readyBody": "WhatsApp s'ouvre avec le message. Vous l'envoyez vous-même.",
+    "whatsapp": "Envoyer sur WhatsApp",
+    "copy": "Copier le message",
+    "copied": "Copié",
+    "again": "Touchez un nom pour lui renvoyer une invitation.",
+    "roles": {
+      "owner": "Responsable",
+      "admin": "Peut vérifier et inviter",
+      "contributor": "Peut proposer"
+    },
+    "message": "Bonjour ! Vous êtes invité·e à rejoindre le registre familial « {family} » sur Mbokk.\n\nTouchez ce lien pour entrer :\n{url}\n\nIl marche une seule fois, pendant 7 jours. Ne le partagez avec personne."
+  },
+  "Review": {
+    "title": "À vérifier",
+    "empty": "Tout est vérifié",
+    "code": "Votre code",
+    "accept": "Dire oui",
+    "refuse": "Dire non",
+    "by": "Demandé par {name}",
+    "someone": "Quelqu'un",
+    "person": {
+      "create": "Nouvelle personne",
+      "update": "Changement",
+      "delete": "Supprimer cette personne"
+    },
+    "relationship": {
+      "create": "Nouveau lien",
+      "update": "Changement",
+      "delete": "Supprimer ce lien"
+    },
+    "parentOf": "{a}, parent de {b}",
+    "spouses": "{a} et {b}, mariés",
+    "unknownLink": "Lien déjà supprimé",
+    "newPhoto": "Nouvelle photo",
+    "erased": "Effacé",
+    "wantsIn": "Veut revenir",
+    "wantsInBody": "Si vous connaissez cette personne, invitez ce numéro. Vérifiez d'abord avec elle.",
+    "dismiss": "Ignorer"
   }
 }

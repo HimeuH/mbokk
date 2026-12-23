@@ -21,12 +21,14 @@ import X from "lucide-react-native/icons/x";
 import BookOpen from "lucide-react-native/icons/book-open";
 import Calendar from "lucide-react-native/icons/calendar";
 import Pencil from "lucide-react-native/icons/pencil";
+import ListChecks from "lucide-react-native/icons/list-checks";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import { color, type ColorName } from "@/theme/tokens";
 
 const icons = {
   story: BookOpen,
   open: ChevronDown,
+  review: ListChecks,
   write: Pencil,
   calendar: Calendar,
   back: ArrowLeft,

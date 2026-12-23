@@ -3,7 +3,9 @@ import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 import { Icon, type IconName } from "@/components/ui";
-import { color, type } from "@/theme/tokens";
+import { useCurrentFamily } from "@/lib/current-family";
+import { pendingCount } from "@/lib/query-options";
+import { color, font, type } from "@/theme/tokens";
 
 const icon = (name: IconName) =>
   function TabIcon({ focused }: { focused: boolean }) {
@@ -12,6 +14,7 @@ const icon = (name: IconName) =>
 
 export default function TabsLayout() {
   const t = useTranslations("Tabs");
+  const { tree } = useCurrentFamily();
   const { fontScale } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
   return (
@@ -34,6 +37,15 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: t("family"), tabBarIcon: icon("home") }} />
       <Tabs.Screen name="tree" options={{ title: t("tree"), tabBarIcon: icon("tree") }} />
       <Tabs.Screen name="add" options={{ title: t("add"), tabBarIcon: icon("add") }} />
+      <Tabs.Screen
+        name="me"
+        options={{
+          title: t("me"),
+          tabBarIcon: icon("me"),
+          tabBarBadge: pendingCount(tree) || undefined,
+          tabBarBadgeStyle: { backgroundColor: color.brand, color: color.onBrand, fontFamily: font.semibold },
+        }}
+      />
     </Tabs>
   );
 }

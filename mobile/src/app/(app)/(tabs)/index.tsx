@@ -23,29 +23,26 @@ import { api, errorText } from "@/lib/api";
 import { useCurrentFamily } from "@/lib/current-family";
 import { useFamily } from "@/lib/queries";
 import { treesQuery } from "@/lib/query-options";
-import { useSession } from "@/lib/session";
 import { space, touch } from "@/theme/tokens";
 
 export default function Home() {
   const t = useTranslations("Home");
   const search = useTranslations("Search");
   const router = useRouter();
-  const { signOut } = useSession();
   const { trees, choose } = useCurrentFamily();
   const { query, tree, family } = useFamily();
   const [choosing, setChoosing] = useState(false);
-  const leave = <IconButton icon="leave" label={t("leave")} onPress={() => void signOut()} />;
 
   if (trees.isPending) return <Screen inTabs>{<Loading />}</Screen>;
   if (trees.isError)
     return (
-      <Screen inTabs header={<Header title={t("title")} action={leave} />}>
+      <Screen inTabs header={<Header title={t("title")} />}>
         <LoadError onRetry={() => void trees.refetch()} />
       </Screen>
     );
   if (!tree)
     return (
-      <Screen inTabs header={<Header title={t("title")} action={leave} />}>
+      <Screen inTabs header={<Header title={t("title")} />}>
         <CreateFamily />
       </Screen>
     );
@@ -70,14 +67,9 @@ export default function Home() {
     );
   }
 
-  const actions = (
-    <View style={styles.actions}>
-      <IconButton icon="search" label={search("title")} onPress={() => router.push("/search")} />
-      {leave}
-    </View>
-  );
+  const find = <IconButton icon="search" label={search("title")} onPress={() => router.push("/search")} />;
   return (
-    <Screen inTabs list header={<Header title={t("title")} action={actions} />}>
+    <Screen inTabs list header={<Header title={t("title")} action={find} />}>
       {trees.data.length > 1 ? (
         <Pressable
           accessibilityRole="button"
@@ -158,7 +150,6 @@ function CreateFamily() {
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: "row", gap: space.s },
   family: {
     flexDirection: "row",
     alignItems: "center",

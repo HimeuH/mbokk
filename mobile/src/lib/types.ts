@@ -74,8 +74,23 @@ export interface EditProposal {
   target_id: number | null;
   action: "create" | "update" | "delete";
   fields: Record<string, string | number | boolean | null> | null;
+  photo_url: string | null;
   /** The link a proposed person comes with. */
   relative: { relative_id: number; relation: Relation; other_parent_id: number | null } | null;
   status: "pending" | "approved" | "rejected";
+  created_at: string;
+}
+
+export interface TreeMember {
+  id: number;
+  role: TreeRole;
+  user: { id: number; name: string | null; phone: string };
+}
+
+/** Someone who lost their way in and asks for a new invitation. */
+export interface AccessRequest {
+  id: number;
+  phone: string;
+  message: string | null;
   created_at: string;
 }
