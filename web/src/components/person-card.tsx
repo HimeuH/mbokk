@@ -1,8 +1,7 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { lifeDates } from "@/lib/life-dates";
 import type { Person } from "@/lib/types";
-
-// Stored as full ISO dates (YYYY-MM-DD) but we only ever have year precision.
-const year = (d: string | null | undefined) => d?.slice(0, 4) ?? null;
 
 const CARD_CLASS =
   "flex w-full items-center gap-3 border border-border bg-card p-3 text-left transition-colors hover:bg-muted";
@@ -16,11 +15,9 @@ function CardContent({
   role?: string;
   interactive?: boolean;
 }) {
+  const t = useTranslations("Person");
   const initial = person.first_name.charAt(0).toUpperCase();
-  const birth = year(person.birth_date);
-  const death = year(person.death_date);
-  const dates = birth ? `${birth} – ${death ?? "présent"}` : null;
-  const subtitle = [role, dates].filter(Boolean).join(" · ");
+  const subtitle = [role, lifeDates(person, t)].filter(Boolean).join(" · ");
 
   return (
     <>

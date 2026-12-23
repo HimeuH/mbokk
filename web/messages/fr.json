@@ -10,7 +10,9 @@
   "Person": {
     "nameAr": "Nom en arabe",
     "nameArHint": "Tel que la famille l'écrit, titre compris",
-    "birthOrder": "Rang dans la fratrie"
+    "birthOrder": "Rang dans la fratrie",
+    "bornIn": "{gender, select, female {Née} other {Né}} en {year}",
+    "diedIn": "{gender, select, female {Décédée} other {Décédé}} en {year}"
   },
   "Poster": {
     "open": "Créer l'affiche",

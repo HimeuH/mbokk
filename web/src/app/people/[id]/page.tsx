@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { GriotTrigger } from "@/components/griot-trigger";
 import { PersonCard } from "@/components/person-card";
 import { PhotoFrame } from "@/components/photo-frame";
 import { PosterStudio } from "@/components/poster-studio";
 import { Seal } from "@/components/seal";
 import { apiFetch, ApiError } from "@/lib/api-client";
+import { lifeDates } from "@/lib/life-dates";
 import { categorizeRelationships } from "@/lib/relationships";
 import type { Person, Relationship } from "@/lib/types";
 
@@ -46,6 +48,7 @@ export default async function PersonProfilePage({
   if (!profile) notFound();
 
   const { person, relationships } = profile;
+  const dates = lifeDates(person, await getTranslations("Person"));
 
   const peopleById = new Map<number, Person>();
   for (const rel of relationships) {
@@ -78,9 +81,7 @@ export default async function PersonProfilePage({
           <h1 className="font-display text-3xl font-semibold text-balance">
             {person.first_name} {person.last_name}
           </h1>
-          <p className="font-mono text-xs text-muted-foreground">
-            {person.birth_date ?? "?"} – {person.death_date ?? "présent"}
-          </p>
+          {dates && <p className="font-mono text-xs text-muted-foreground">{dates}</p>}
         </div>
       </header>
 
