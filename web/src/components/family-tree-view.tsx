@@ -2,6 +2,8 @@
 
 import { useMemo, useRef, useState, type PointerEvent, type TouchEvent, type TouchList as ReactTouchList } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { lifeDates } from "@/lib/life-dates";
 import type { Person, Relationship } from "@/lib/types";
 
 const MIN_ZOOM = 0.5;
@@ -163,6 +165,7 @@ export function FamilyTreeView({
   onSelectPerson?: (person: Person) => void;
 }) {
   const router = useRouter();
+  const t = useTranslations("Person");
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
 
@@ -314,9 +317,7 @@ export function FamilyTreeView({
 
           {nodes.map(({ person, x, y, width }) => {
             const initial = person.first_name.charAt(0).toUpperCase();
-            const birthY = person.birth_date?.slice(0, 4) ?? null;
-            const deathY = person.death_date?.slice(0, 4) ?? null;
-            const subtitle = birthY ? `${birthY} – ${deathY ?? ""}` : null;
+            const subtitle = lifeDates(person, t);
             const clipId = `avatar-clip-${person.id}`;
             const textClipId = `text-clip-${person.id}`;
             // Positions relative to this card's own (variable) width, since
