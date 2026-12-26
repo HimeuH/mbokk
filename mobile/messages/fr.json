@@ -99,12 +99,22 @@
     "poster": "Affiche",
     "private": "Visible par la famille seulement",
     "notFound": "Cette personne n'est pas visible.",
-    "noRelatives": "Pas encore de famille enregistrée"
+    "noRelatives": "Pas encore de famille enregistrée",
+    "seeInTree": "Voir dans l'arbre"
   },
   "Story": {
     "next": "Suivant",
     "previous": "Avant",
     "end": "Fin",
     "page": "Page {page} sur {total}"
+  },
+  "Tabs": {
+    "family": "Famille",
+    "tree": "Arbre"
+  },
+  "Tree": {
+    "title": "Arbre",
+    "open": "Voir cette personne",
+    "empty": "Pas encore d'arbre"
   }
 }

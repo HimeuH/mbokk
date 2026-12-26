@@ -21,7 +21,7 @@ export function Face({ person, role, size = 72, ring, onPress }: FaceProps) {
       accessibilityRole="button"
       accessibilityLabel={role ? `${role}, ${name}` : name}
       onPress={onPress}
-      style={({ pressed }) => [styles.face, { width: Math.max(size, 96) }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.face, { width: Math.max(size, 104) }, pressed && styles.pressed]}
     >
       <Avatar person={person} size={size} ring={ring} />
       {role && (
@@ -29,7 +29,7 @@ export function Face({ person, role, size = 72, ring, onPress }: FaceProps) {
           {role}
         </Text>
       )}
-      <Text variant={role ? "small" : "label"} tone={role ? "inkSoft" : "ink"} center numberOfLines={3}>
+      <Text variant="small" tone={role ? "inkSoft" : "ink"} center numberOfLines={4}>
         {name}
       </Text>
     </Pressable>
@@ -37,6 +37,6 @@ export function Face({ person, role, size = 72, ring, onPress }: FaceProps) {
 }
 
 const styles = StyleSheet.create({
-  face: { alignItems: "center", gap: space.xs },
+  face: { maxWidth: "100%", alignItems: "center", gap: space.xs },
   pressed: { opacity: 0.5 },
 });
