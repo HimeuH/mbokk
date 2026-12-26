@@ -133,6 +133,12 @@ export default function PersonScreen() {
             tone="soft"
             onPress={() => router.push({ pathname: "/relative", params: { of: person.id } })}
           />
+          <Button
+            label={t("edit")}
+            icon="write"
+            tone="soft"
+            onPress={() => router.push({ pathname: "/person/[id]/edit", params: { id: person.id } })}
+          />
         </View>
       )}
     </Screen>

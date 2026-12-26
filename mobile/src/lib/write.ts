@@ -7,7 +7,7 @@ export function isProposal(result: unknown): result is EditProposal {
   return !!result && typeof result === "object" && "target_type" in result;
 }
 
-type Fields = Record<string, string | number | boolean | null | undefined>;
+export type Fields = Record<string, string | number | boolean | null | undefined>;
 
 /** JSON when it can be; a form only when there is a photo to send. */
 export async function personBody(fields: Fields, photo?: string | null): Promise<FormData | Fields> {

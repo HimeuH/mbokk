@@ -101,7 +101,8 @@
     "notFound": "Cette personne n'est pas visible.",
     "noRelatives": "Pas encore de famille enregistrée",
     "seeInTree": "Voir dans l'arbre",
-    "addRelative": "Ajouter à sa famille"
+    "addRelative": "Ajouter à sa famille",
+    "edit": "Modifier"
   },
   "Story": {
     "next": "Suivant",
@@ -173,5 +174,26 @@
   "Search": {
     "name": "Chercher un nom",
     "nobody": "Personne avec ce nom"
+  },
+  "Edit": {
+    "title": "Modifier",
+    "photo": "Photo",
+    "story": "Histoire",
+    "name": "Nom",
+    "arabic": "Nom en arabe",
+    "dates": "Naissance et décès",
+    "visible": "Qui peut voir ?",
+    "remove": "Supprimer",
+    "storyHint": "Racontez sa vie : son village, son travail, ce que la famille retient",
+    "arabicHint": "Comme la famille l'écrit, avec le titre",
+    "birth": "Année de naissance",
+    "death": "Année de décès",
+    "yearHint": "Laissez vide si vous ne savez pas.",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "sent": "Demande envoyée. La famille doit dire oui.",
+    "keep": "Garder",
+    "removeYes": "Supprimer",
+    "removeBody": "Cette personne et ses liens de famille seront effacés pour toujours."
   }
 }
