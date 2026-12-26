@@ -55,6 +55,7 @@ interface IconButtonProps {
   disabled?: boolean;
   /** Print the label under the circle. Only back and close may go without. */
   showLabel?: boolean;
+  labelTone?: ColorName;
 }
 
 export function IconButton({
@@ -65,6 +66,7 @@ export function IconButton({
   size = touch.min,
   disabled,
   showLabel,
+  labelTone = "ink",
 }: IconButtonProps) {
   const { bg, ink } = tones[tone];
   return (
@@ -79,7 +81,9 @@ export function IconButton({
       <View style={[styles.circle, { width: size, height: size, backgroundColor: color[bg] }]}>
         <Icon name={icon} tone={ink} size={Math.round(size * 0.48)} />
       </View>
-      {showLabel && <Text variant="label">{label}</Text>}
+      {showLabel && <Text variant="label" tone={labelTone}>
+          {label}
+        </Text>}
     </Pressable>
   );
 }

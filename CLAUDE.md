@@ -125,6 +125,8 @@ make install-hooks             # once per clone: pre-push hook running `make che
 - `mobile/` — Expo phone app (Expo Router). `pnpm` with a hoisted layout, separate from `web/`. CI: `.github/workflows/ci-mobile.yml`.
   - `src/theme/tokens.ts` — every colour, size and font; ESLint rejects hex values, `left`/`right` styles and React Native's own `Text` anywhere else.
   - `src/components/ui/` — the design system. `Avatar` draws a figure without a face when there is no photo: never invent what an ancestor looked like.
+  - `src/lib/api.ts` — `api()`, the only place that calls the API; unwraps the envelope, signs out on a refused session. `src/lib/session.tsx` keeps the token in the phone's secure storage.
+  - `src/app/(auth)/` signed-out screens, `(app)/` signed-in ones, `invite/[token]` either. An invitation is single-use: claim it on a tap, never on open.
   - `messages/fr.json` + `src/lib/i18n.tsx` — `use-intl`, same ICU format as the website's next-intl.
 - `docker-compose.yml` — Postgres for local dev only. Production is `api/docker-compose.prod.yml`.
 - `infra/deploy.sh` — server-side deploy script, installed by hand on the VPS (never by the pipeline). `infra/proxy/mbokk.conf` is the retired droplet's vhost, unused.

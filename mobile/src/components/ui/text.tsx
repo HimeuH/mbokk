@@ -9,6 +9,15 @@ export interface TextProps extends NativeTextProps {
   center?: boolean;
 }
 
+const LATIN = /[A-Za-z\u00c0-\u024f]/;
+
+/** Direction of the first letter, so "Famille Syll · سل" still reads left to right. */
+const startsArabic = (text: string) => {
+  const latin = text.search(LATIN);
+  const arabic = text.search(ARABIC);
+  return arabic !== -1 && (latin === -1 || arabic < latin);
+};
+
 /** The only way to print text. Arabic script gets its own face and line height. */
 export function Text({ variant = "body", tone = "ink", center, style, children, ...rest }: TextProps) {
   const base = type[variant];
@@ -22,7 +31,7 @@ export function Text({ variant = "body", tone = "ink", center, style, children, 
         isArabic && {
           fontFamily: font.arabic,
           lineHeight: Math.round(base.fontSize * arabicLineRatio),
-          writingDirection: "rtl",
+          writingDirection: startsArabic(children) ? "rtl" : "ltr",
         },
         center && { textAlign: "center" },
         style,

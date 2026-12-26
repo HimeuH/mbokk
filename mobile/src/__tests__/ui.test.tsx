@@ -7,9 +7,11 @@ test("Arabic text uses the Arabic face, French does not", async () => {
     <>
       <Text>سرين مختار سل</Text>
       <Text>Fatou Diop</Text>
+      <Text>Famille Syll · سل</Text>
     </>,
   );
   expect(screen.getByText("سرين مختار سل")).toHaveStyle({ fontFamily: font.arabic, writingDirection: "rtl" });
+  expect(screen.getByText("Famille Syll · سل")).toHaveStyle({ fontFamily: font.arabic, writingDirection: "ltr" });
   expect(screen.getByText("Fatou Diop")).toHaveStyle({ fontFamily: font.regular });
 });
 
