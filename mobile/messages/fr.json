@@ -7,7 +7,8 @@
     "retry": "Réessayer",
     "next": "Suivant",
     "later": "Plus tard",
-    "step": "Étape {step} sur {total}"
+    "step": "Étape {step} sur {total}",
+    "close": "Fermer"
   },
   "Errors": {
     "offline": "Pas de connexion. Vérifiez votre réseau, puis réessayez.",
@@ -73,9 +74,37 @@
     "done": "Terminé"
   },
   "Home": {
-    "title": "Mes familles",
+    "title": "Ma famille",
+    "choose": "Choisir une famille",
+    "change": "Changer de famille, {name}",
     "empty": "Pas encore de famille",
     "create": "Créer ma famille",
-    "leave": "Sortir"
+    "leave": "Sortir",
+    "nobody": "Personne dans ce registre",
+    "people": "{count, plural, one {# personne} other {# personnes}}"
+  },
+  "Person": {
+    "bornIn": "{gender, select, female {Née} other {Né}} en {year}",
+    "diedIn": "{gender, select, female {Décédée} other {Décédé}} en {year}",
+    "childOf": "{gender, select, female {Fille} other {Fils}} de {parents}",
+    "father": "Père",
+    "mother": "Mère",
+    "husband": "Époux",
+    "wife": "Épouse",
+    "parents": "Parents",
+    "spouses": "Mariages",
+    "children": "Enfants",
+    "readStory": "Lire son histoire",
+    "share": "Partager",
+    "poster": "Affiche",
+    "private": "Visible par la famille seulement",
+    "notFound": "Cette personne n'est pas visible.",
+    "noRelatives": "Pas encore de famille enregistrée"
+  },
+  "Story": {
+    "next": "Suivant",
+    "previous": "Avant",
+    "end": "Fin",
+    "page": "Page {page} sur {total}"
   }
 }

@@ -18,9 +18,13 @@ import Search from "lucide-react-native/icons/search";
 import Share2 from "lucide-react-native/icons/share-2";
 import UserRound from "lucide-react-native/icons/user-round";
 import X from "lucide-react-native/icons/x";
+import BookOpen from "lucide-react-native/icons/book-open";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import { color, type ColorName } from "@/theme/tokens";
 
 const icons = {
+  story: BookOpen,
+  open: ChevronDown,
   back: ArrowLeft,
   camera: Camera,
   yes: Check,

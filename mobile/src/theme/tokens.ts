@@ -62,6 +62,8 @@ export const font = {
 export const type = {
   title: { fontFamily: font.bold, fontSize: 26, lineHeight: 32 },
   heading: { fontFamily: font.semibold, fontSize: 20, lineHeight: 26 },
+  /** Long reading: a life story. */
+  story: { fontFamily: font.regular, fontSize: 20, lineHeight: 33 },
   body: { fontFamily: font.regular, fontSize: 17, lineHeight: 26 },
   label: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22 },
   small: { fontFamily: font.regular, fontSize: 15, lineHeight: 21 },

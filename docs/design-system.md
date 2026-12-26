@@ -39,7 +39,8 @@ taller lines so the marks are not cut.
 |---|---|---|
 | `title` | 26 / 32, bold | one per screen |
 | `heading` | 20 / 26, semibold | person's name in a list, section |
-| `body` | 17 / 26 | text, stories |
+| `story` | 20 / 33 | a life story, read page by page |
+| `body` | 17 / 26 | text |
 | `label` | 16 / 22, semibold | buttons, words under icons and faces |
 | `small` | 15 / 21 | secondary facts; nothing is smaller |
 
