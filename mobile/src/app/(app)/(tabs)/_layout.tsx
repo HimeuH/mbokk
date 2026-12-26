@@ -33,6 +33,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t("family"), tabBarIcon: icon("home") }} />
       <Tabs.Screen name="tree" options={{ title: t("tree"), tabBarIcon: icon("tree") }} />
+      <Tabs.Screen name="add" options={{ title: t("add"), tabBarIcon: icon("add") }} />
     </Tabs>
   );
 }

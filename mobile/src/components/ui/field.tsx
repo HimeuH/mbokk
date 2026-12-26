@@ -1,8 +1,15 @@
+import type { ComponentRef, Ref } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { color, radius, space, touch, type } from "@/theme/tokens";
 import { Text } from "./text";
 
-export function Field({ label, error, ...input }: TextInputProps & { label: string; error?: string }) {
+interface FieldProps extends TextInputProps {
+  label: string;
+  error?: string;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+}
+
+export function Field({ label, error, ...input }: FieldProps) {
   return (
     <View style={styles.box}>
       <Text variant="label">{label}</Text>

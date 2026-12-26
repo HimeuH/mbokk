@@ -21,6 +21,14 @@
       "expo-router",
       "expo-secure-store",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Mbokk utilise l'appareil photo pour ajouter la photo d'une personne.",
+          "photosPermission": "Mbokk ouvre vos photos pour ajouter celle d'une personne.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         { "backgroundColor": "#2b2f86", "image": "./assets/icon-foreground.png", "imageWidth": 160 }
       ]

@@ -23,7 +23,7 @@ export default function PersonScreen() {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const t = useTranslations("Person");
   const router = useRouter();
-  const { person, relatives, isError, error, retry } = usePerson(id);
+  const { person, relatives, inFamily, isError, error, retry } = usePerson(id);
 
   if (!person) {
     const hidden = error instanceof ApiError && error.status === 404;
@@ -124,6 +124,16 @@ export default function PersonScreen() {
         <Text tone="inkSoft" center style={styles.group}>
           {t("noRelatives")}
         </Text>
+      )}
+      {inFamily && (
+        <View style={styles.group}>
+          <Button
+            label={t("addRelative")}
+            icon="add"
+            tone="soft"
+            onPress={() => router.push({ pathname: "/relative", params: { of: person.id } })}
+          />
+        </View>
       )}
     </Screen>
   );
