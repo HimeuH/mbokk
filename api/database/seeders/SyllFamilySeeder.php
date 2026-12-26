@@ -7,6 +7,7 @@ use App\Models\Person;
 use App\Models\Relationship;
 use App\Models\TreeMember;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -38,7 +39,7 @@ class SyllFamilySeeder extends Seeder
     {
         DB::transaction(function () {
             $owner = User::firstOrCreate(
-                ['phone' => env('SEED_OWNER_PHONE') ?: '+221770000002'],
+                ['phone' => PhoneNumber::normalize(env('SEED_OWNER_PHONE') ?: '+221770000002')],
                 ['name' => 'Admin Syll'],
             );
 
