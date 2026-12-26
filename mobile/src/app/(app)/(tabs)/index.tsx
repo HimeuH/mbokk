@@ -28,6 +28,7 @@ import { space, touch } from "@/theme/tokens";
 
 export default function Home() {
   const t = useTranslations("Home");
+  const search = useTranslations("Search");
   const router = useRouter();
   const { signOut } = useSession();
   const { trees, choose } = useCurrentFamily();
@@ -69,8 +70,14 @@ export default function Home() {
     );
   }
 
+  const actions = (
+    <View style={styles.actions}>
+      <IconButton icon="search" label={search("title")} onPress={() => router.push("/search")} />
+      {leave}
+    </View>
+  );
   return (
-    <Screen inTabs list header={<Header title={t("title")} action={leave} />}>
+    <Screen inTabs list header={<Header title={t("title")} action={actions} />}>
       {trees.data.length > 1 ? (
         <Pressable
           accessibilityRole="button"
@@ -151,6 +158,7 @@ function CreateFamily() {
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: "row", gap: space.s },
   family: {
     flexDirection: "row",
     alignItems: "center",

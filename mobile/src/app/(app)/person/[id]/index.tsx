@@ -106,6 +106,12 @@ export default function PersonScreen() {
           // `at` makes the tree start again even if it already showed this person.
           onPress={() => router.navigate({ pathname: "/tree", params: { id: person.id, at: Date.now() } })}
         />
+        <Button
+          label={t("link")}
+          icon="link"
+          tone="soft"
+          onPress={() => router.push({ pathname: "/person/[id]/link", params: { id: person.id } })}
+        />
       </View>
 
       {groups?.map(({ title, people, role }) => (
@@ -148,7 +154,7 @@ export default function PersonScreen() {
 const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: space.m },
   who: { alignItems: "center", gap: space.xs, paddingBottom: space.xl },
-  tree: { marginTop: space.m },
+  tree: { marginTop: space.m, gap: space.m },
   private: { flexDirection: "row", alignItems: "center", gap: space.xs },
   group: { marginTop: space.xl, gap: space.m },
   faces: { flexDirection: "row", flexWrap: "wrap", gap: space.l, rowGap: space.xl },

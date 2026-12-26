@@ -102,7 +102,8 @@
     "noRelatives": "Pas encore de famille enregistrée",
     "seeInTree": "Voir dans l'arbre",
     "addRelative": "Ajouter à sa famille",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "link": "Quel lien avec… ?"
   },
   "Story": {
     "next": "Suivant",
@@ -173,7 +174,10 @@
   },
   "Search": {
     "name": "Chercher un nom",
-    "nobody": "Personne avec ce nom"
+    "nobody": "Personne avec ce nom",
+    "title": "Chercher",
+    "elsewhere": "Dans d'autres familles",
+    "searching": "Recherche…"
   },
   "Edit": {
     "title": "Modifier",
@@ -195,5 +199,17 @@
     "keep": "Garder",
     "removeYes": "Supprimer",
     "removeBody": "Cette personne et ses liens de famille seront effacés pour toujours."
+  },
+  "Link": {
+    "with": "Avec qui ?",
+    "title": "Le lien",
+    "another": "Choisir quelqu'un d'autre",
+    "none": "Aucun lien connu entre ces deux personnes",
+    "father": "son père",
+    "mother": "sa mère",
+    "son": "son fils",
+    "daughter": "sa fille",
+    "husband": "son époux",
+    "wife": "son épouse"
   }
 }
