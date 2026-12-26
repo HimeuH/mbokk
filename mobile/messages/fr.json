@@ -1,0 +1,11 @@
+{
+  "Common": {
+    "back": "Retour",
+    "loading": "Chargement",
+    "loadError": "Impossible de charger. Vérifiez votre connexion.",
+    "retry": "Réessayer"
+  },
+  "Home": {
+    "title": "Ma famille"
+  }
+}

@@ -7,7 +7,7 @@ library, for search engines and historians.
 One pull request per step, stacked in this order:
 
 - [x] 1. Design system and rules (`docs/design-system.md`, `CLAUDE.md`)
-- [ ] 2. Foundation: project, tokens, UI components, translations, CI
+- [x] 2. Foundation: project, tokens, UI components, translations, CI
 - [ ] 3. Sign in: invitation, phone number, code, help
 - [ ] 4. Family list, person page, story
 - [ ] 5. Family tree, one person in the middle

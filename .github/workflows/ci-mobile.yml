@@ -1,0 +1,40 @@
+name: CI (mobile)
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/ci-mobile.yml"]
+  # No branch filter: stacked pull requests target each other, not main.
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/ci-mobile.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: mobile/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: mobile/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test --ci
+      # Proves the whole app bundles for a real phone.
+      - run: pnpm exec expo export --platform android --output-dir dist
+        env:
+          EXPO_PUBLIC_API_URL: https://api.mbokk.samafacture.com
+          EXPO_PUBLIC_WEB_URL: https://mbokk.vercel.app
